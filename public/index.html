@@ -19,14 +19,14 @@
 @font-face{font-family:Public;src:url(/fonts/public-sans.woff2) format('woff2');font-weight:100 900;font-display:swap}
 /* Camp-blanket palette: spruce wool with cream, mustard, red and lake-blue stripes. */
 :root{--spruce:#1F3A34;--cream:#F0EDE0;--mustard:#E2A72E;--red:#B5402F;--lake:#3E6F8E;--moss:#5D7F3C;
---bg:#E6EAE3;--card:#F8FAF5;--ink:#1B2B27;--mute:#52625C;--line:#C3CCC2;--btn:#1F3A34;--onbtn:#F8FAF5;--err:#A3301F;
+--bg:#E6EAE3;--card:#F8FAF5;--ink:#1B2B27;--mute:#52625C;--line:#C3CCC2;--btn:#1F3A34;--onbtn:#F8FAF5;--err:#A3301F;--hi:#1F8A70;--mid:#E0A526;--lo:#B5402F;--data:#2F6F9E;--grid:#DCE2DA;
 --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root{--bg:#16241F;--card:#20332C;--ink:#EDF0E6;--mute:#A9B8AE;--line:#3B5148;--btn:#E2A72E;--onbtn:#1B2B27;--err:#F0937F}}
+@media(prefers-color-scheme:dark){:root{--bg:#16241F;--card:#20332C;--ink:#EDF0E6;--mute:#A9B8AE;--line:#3B5148;--btn:#E2A72E;--onbtn:#1B2B27;--err:#F0937F;--hi:#2FA582;--mid:#C8942A;--lo:#DB5E47;--data:#6BA9D6;--grid:#33483F}}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
 html,body{height:100%;margin:0;overflow:hidden}
 body{background:var(--bg);color:var(--ink);font:450 16px/1.45 Public,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
-h1,h2,h3,p,ul{margin:0;padding:0}h1,h2,h3{font-family:Zilla,Rockwell,serif;line-height:1.12;text-wrap:balance}
+h1,h2,h3,p,ul{margin:0;padding:0}h1,h2,h3{font-variant-numeric:lining-nums;font-family:Zilla,Rockwell,serif;line-height:1.12;text-wrap:balance}
 h1{font-size:36px;font-weight:700}h2{font-size:25px;font-weight:700}h3{font-size:20px;font-weight:600}
 button,input{font:inherit;color:inherit}button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:3px solid var(--lake);outline-offset:2px}
@@ -36,7 +36,7 @@ button,input{font:inherit;color:inherit}button{border:0;background:none;padding:
 #scr{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .wrap{max-width:560px;margin:0 auto;padding:22px 20px 32px;display:grid;gap:26px}
 nav{display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:var(--sab)}
-nav button{flex:1;padding:14px 0;font-weight:600;color:var(--mute);border-top:3px solid transparent;margin-top:-1px}
+nav button{flex:1;padding:14px 0;font-size:14px;font-weight:600;color:var(--mute);border-top:3px solid transparent;margin-top:-1px}
 nav button[aria-current]{color:var(--ink);border-color:var(--mustard)}
 .hero{background:var(--spruce);color:var(--cream)}
 .hero>div{max-width:560px;margin:0 auto;padding:calc(var(--sat) + 26px) 20px 20px}
@@ -47,7 +47,7 @@ nav button[aria-current]{color:var(--ink);border-color:var(--mustard)}
 .woven i.new{animation:weave .9s ease-out}@keyframes weave{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
 @media(prefers-reduced-motion:reduce){.woven i.new{animation:none}}
 .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 12px}
-.nums b{display:block;font:700 27px/1.1 Zilla,serif;font-variant-numeric:tabular-nums}
+.nums b{display:block;font:700 27px/1.1 Zilla,serif;font-variant-numeric:lining-nums tabular-nums}
 .btn{display:block;width:100%;min-height:52px;padding:13px 18px;border-radius:6px;background:var(--btn);color:var(--onbtn);font-weight:650;font-size:17px;text-align:center;text-decoration:none}
 .btn.alt{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--mute)}
 .btn:disabled{opacity:.55}
@@ -65,12 +65,36 @@ nav button[aria-current]{color:var(--ink);border-color:var(--mustard)}
 .chk[aria-pressed=true] i{background:var(--moss);border-color:var(--moss)}
 .chk[aria-pressed=true] i::after{content:'';width:8px;height:15px;border:solid #fff;border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
 .step{display:flex;align-items:center;flex:none}.step button{flex:none;width:46px;height:46px;font-size:24px;border:1.5px solid var(--line);border-radius:6px}
-.step output,.step input{width:54px;text-align:center;font-weight:650;font-variant-numeric:tabular-nums}
+.step output,.step input{width:54px;text-align:center;font-weight:650;font-variant-numeric:lining-nums tabular-nums}
 .step input{width:64px;height:46px;border:0;background:none;font-size:18px}
 .field{width:100%;min-height:52px;padding:12px 14px;border:1.5px solid var(--mute);border-radius:6px;background:var(--card);font-size:18px}
 .note{background:var(--card);border-left:7px solid var(--mustard);padding:13px 16px}
 .err{color:var(--err);font-weight:550}
 .day{display:grid;gap:6px;padding-top:14px;border-top:1px solid var(--line)}
+/* Each tab's header is its own wool: spruce, night blue, deep plum-brown, spruce. Header data colors are fixed because headers stay dark. */
+.hero{--hi:#2FA582;--mid:#C8942A;--lo:#DB5E47}.hero.night{background:#1D3047}.hero.ember{background:#43262A}
+.hero .link{color:var(--cream)}
+.big{font:700 76px/.95 Zilla,serif;letter-spacing:-.02em;font-variant-numeric:lining-nums tabular-nums}.big small{font-size:34px;letter-spacing:0}
+.blanket{display:grid;gap:5px;margin-top:22px}
+.blanket button{display:grid;grid-template-columns:34px 1fr 40px;align-items:center;gap:8px;text-align:left;font-size:14px;color:var(--cream);min-height:22px}
+.blanket button>span:last-child{text-align:right;font-variant-numeric:lining-nums tabular-nums}
+.blanket i{display:block;height:16px;border-radius:0 4px 4px 0;background:repeating-linear-gradient(90deg,#0000001f 0 2px,transparent 2px 5px),var(--c)}
+.blanket .none{background:repeating-linear-gradient(90deg,#f0ede045 0 7px,transparent 7px 14px) 0 50%/100% 1px no-repeat}
+.blanket .now{font-weight:700}
+.key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;margin-top:14px;opacity:.9}.key span::before{content:'';display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--c);margin-right:6px}
+.card{background:var(--card);border-radius:10px;padding:18px 16px;display:grid;gap:12px}
+.read{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.read b{font:700 27px/1.1 Zilla,serif;font-variant-numeric:lining-nums tabular-nums}
+svg.ch{display:block;width:100%;height:auto;overflow:visible}svg.ch text{font:500 11.5px Public,sans-serif;fill:var(--mute)}svg.ch [data-a]{cursor:pointer}
+.goals{list-style:none}.goals li+li{border-top:1px solid var(--line)}
+.goal{display:grid;grid-template-columns:30px 1fr auto;gap:12px;align-items:center;width:100%;text-align:left;padding:13px 0;min-height:62px}
+.tick{width:28px;height:28px;border-radius:50%;border:2px solid var(--mute);display:grid;place-items:center}.goal .tick{border-radius:6px}
+.tick.hit{background:var(--hi);border-color:var(--hi)}.tick.hit::after{content:'';width:8px;height:14px;border:solid #fff;border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
+.goal .tick.auto{border-radius:50%}
+.dots{display:flex;gap:3px}.dots i{width:11px;height:20px;border-radius:2px;border:1.5px solid var(--line)}.dots i.y{background:var(--hi);border-color:var(--hi)}.dots i.q{border-style:dotted}
+.stage{display:grid;grid-template-columns:52px 1fr 44px;gap:10px;align-items:center}.stage i{display:block;height:14px;border-radius:0 4px 4px 0;background:var(--data)}.stage span:last-child{text-align:right;font-weight:600;font-variant-numeric:lining-nums tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{padding:10px 14px;min-height:44px;border:1.5px solid var(--mute);border-radius:6px;font-weight:550}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:lining-nums tabular-nums}th,td{text-align:right;padding:7px 0;border-top:1px solid var(--line)}th:first-child,td:first-child{text-align:left}td{white-space:nowrap}
+summary{cursor:pointer;min-height:32px}
 footer{font-size:13px;color:var(--mute);text-align:center}
 .top{padding-top:calc(var(--sat) + 26px)}
 </style>
@@ -78,7 +102,7 @@ footer{font-size:13px;color:var(--mute);text-align:center}
 <body>
 <div id="app"><main id="scr"></main><nav id="nav" hidden></nav></div>
 <script>
-const VERSION='v1.0',BUILT='__BUILD_TIME__'
+const VERSION='v2.0',BUILT='__BUILD_TIME__'
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}}
 
@@ -137,7 +161,7 @@ const today=()=>iso(new Date()),dow=(n=0)=>(new Date().getDay()+n)%7
 const monday=()=>{const d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7);return iso(d)}
 const nice=s=>{const d=new Date(s+'T12:00');return s===today()?'Today':d.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})}
 
-let D=null,W=null,Wmsg='',tab='today',pick=null,cur=ls.get('wt_cur',null),flash='',fresh=false,justDid=false,picking=false
+let D=null,W=null,Wmsg='',tab='today',pick=null,cur=ls.get('wt_cur',null),flash='',sel='',range=7,older=7,fresh=false,justDid=false,picking=false
 let queue=ls.get('wt_queue',[])
 
 async function api(path,body){
@@ -155,11 +179,43 @@ function flush(){if(!queue.length)return Promise.resolve();return sending??=(asy
     queue.shift();ls.set('wt_queue',queue)}}
   catch(e){if(e.status===401){D=null;render()}}
   finally{sending=null}})()}
-function replay(){for(const [p,b] of queue){if(p==='log')D.logs[b.id]=b;if(p==='delete')delete D.logs[b.id];if(p==='settings')Object.assign(D.settings,b)}}
+function replay(){for(const [p,b] of queue){if(p==='log')D.logs[b.id]=b;if(p==='delete')delete D.logs[b.id];if(p==='settings')Object.assign(D.settings,b);if(p==='check')mark(b)}}
+function mark(b){const c=D.checks[b.d]??={};if(b.on)c[b.id]=1;else delete c[b.id]}
 
 const logs=()=>Object.values(D.logs).sort((a,b)=>b.at-a.at)
 const weekDone=()=>{const m=monday();return new Set(logs().filter(l=>l.d>=m&&l.d<=today()).map(l=>l.d)).size}
-const level=()=>W?.recovery==null?null:W.recovery>=67?'green':W.recovery>=34?'yellow':'red'
+/* Long ranges use one bar per week ("W2026-12-28") or month ("M2026-12"), averaged from its days. */
+let pool={},poolOf=null
+function day(k){
+  if(k[0]!=='W'&&k[0]!=='M')return W?.days?.[k]??{}
+  if(poolOf!==W?.days){pool={};poolOf=W?.days}
+  if(pool[k])return pool[k]
+  const ks=k[0]==='W'?Array.from({length:7},(_,i)=>shift(k.slice(1),i)):Array.from({length:31},(_,i)=>k.slice(1)+'-'+String(i+1).padStart(2,'0'))
+  const xs=ks.map(d=>W?.days?.[d]).filter(Boolean),o={}
+  for(const f of ['sleepMs','deep','rem','light','awake','need','wake','recovery','hrv','rhr','strain','steps']){const v=avg(xs.map(x=>x[f]));if(v!=null)o[f]=v}
+  const b=avg(xs.map(x=>x.bed==null?null:noon(x.bed)));if(b!=null){o.bed=Math.round(b+720)%1440;o.wake=Math.round(o.wake)}
+  return pool[k]=o}
+const mondayOf=d=>shift(d,-((new Date(d+'T12:00').getDay()+6)%7))
+function span(){
+  if(range===7||range===30)return lastDays(range)
+  if(range===180)return Array.from({length:26},(_,i)=>'W'+shift(mondayOf(today()),(i-25)*7))
+  const first=Object.keys(W.days).sort()[0]??today(),out=[];let [y,m]=first.split('-').map(Number);const end=today().slice(0,7)
+  for(;;){const k=y+'-'+String(m).padStart(2,'0');out.push('M'+k);if(k>=end)break;if(++m>12){m=1;y++}}
+  return out}
+const title=k=>k[0]==='W'?'Week of '+md(k.slice(1))+', on average':k[0]==='M'?new Date(k.slice(1)+'-15T12:00').toLocaleDateString('en-US',{month:'long',year:'numeric'})+', on average':wd(k,'long')+', '+md(k)
+const short=k=>k[0]==='W'?md(k.slice(1)):k[0]==='M'?new Date(k.slice(1)+'-15T12:00').toLocaleDateString('en-US',{month:'short',year:'numeric'}):wd(k)+' '+md(k)
+const spanName=()=>({7:'7-day',30:'30-day',180:'6-month',0:'all-time'})[range]
+/* The true average over the shown days, not an average of averages. */
+function over(f){const ks=Object.keys(W.days),from=range?shift(today(),-(range===180?181:range-1)):'';return avg(ks.filter(k=>k>=from).map(k=>f(W.days[k])))}
+const band=v=>v==null?null:v>=67?'green':v>=34?'yellow':'red',HUE={green:'--hi',yellow:'--mid',red:'--lo'}
+const level=()=>band(day(today()).recovery)
+const shift=(d,n)=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+n);return iso(x)}
+const lastDays=n=>Array.from({length:n},(_,i)=>shift(today(),i-n+1))
+const hm=ms=>{const m=Math.round(ms/6e4);return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')}
+const clockOf=m=>{m=((m%1440)+1440)%1440;const h=Math.floor(m/60);return(h%12||12)+':'+String(m%60).padStart(2,'0')+(h<12?' am':' pm')}
+const noon=m=>(m+720)%1440   // minutes since noon, so 11 pm sorts before 1 am
+const avg=a=>{a=a.filter(x=>x!=null);return a.length?a.reduce((x,y)=>x+y,0)/a.length:null}
+const wd=(d,l='short')=>new Date(d+'T12:00').toLocaleDateString('en-US',{weekday:l}),md=d=>new Date(d+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric'})
 const game=n=>D.settings.gameDays.includes(dow(n))
 
 function choose(){
@@ -195,15 +251,137 @@ const foot=()=>`<footer>Workout Tracker ${VERSION}<br>Last updated ${esc(BUILT.s
 function vLogin(){return`<div class="hero"><div><h1>${fresh?'Set your passcode':'Workout Tracker'}</h1><p>${fresh?'You\'ll use it to get in on any device. Pick something with at least 6 characters.':'Enter your passcode.'}</p></div><div class="woven">${STRIPES.slice(0,5).map(c=>`<i style="--c:var(${c})"></i>`).join('')}</div></div>
 <div class="wrap"><form class="stack" id="login"><label class="stack" style="gap:6px"><b>Passcode</b><input class="field" name="pass" type="password" autocomplete="${fresh?'new':'current'}-password" required minlength="6"></label><p class="err" role="alert" id="lerr"></p><button class="btn">${fresh?'Set passcode':'Sign in'}</button></form>${foot()}</div>`}
 
+/* Goals: yes, no, or null when there's nothing to judge yet */
+function met(k,d){
+  const g=D.settings.goals,x=day(d),now=d===today()
+  if(k==='sleep')return x.sleepMs==null?null:x.sleepMs/6e4>=g.sleep
+  if(k==='bed')return x.bed==null?null:noon(x.bed)<=noon(g.bed)
+  if(k==='steps')return x.steps==null?null:x.steps>=g.steps||(now?null:false)
+  if(k==='workout')return logs().some(l=>l.d===d)||null
+  const h=D.settings.habits.find(h=>h.id===k);return D.checks[d]?.[k]?true:now||d<h.at?null:false}
+function goalList(){
+  const g=D.settings.goals,x=day(today()),n=weekDone(),week=lastDays(7)
+  const rows=[['sleep','Sleep '+hm(g.sleep*6e4),x.sleepMs==null?'No sleep yet today':'Got '+hm(x.sleepMs)],
+    ['bed','Asleep by '+clockOf(g.bed),x.bed==null?'No sleep yet today':'Asleep at '+clockOf(x.bed)],
+    ['steps',g.steps.toLocaleString()+' steps',x.steps==null?'No steps yet today':x.steps.toLocaleString()+' so far'],
+    ['workout','Work out',`${n} of ${D.settings.goal} this week`],...D.settings.habits.map(h=>[h.id,h.n,''])].filter(r=>D.whoop.on||!['sleep','bed','steps'].includes(r[0]))
+  const hits=rows.filter(r=>met(r[0],today())).length
+  return`<section class="card"><div class="read"><h2>Daily goals</h2><span class="mute small">${hits} of ${rows.length} done</span></div><ul class="goals">${rows.map(([k,name,sub],i)=>{
+    const m=met(k,today()),own=i>=rows.length-D.settings.habits.length
+    const inside=`<span class="tick ${own?'':'auto'} ${m?'hit':''}"></span><span><b>${esc(name)}</b>${sub?`<br><span class="small mute">${esc(sub)}</span>`:''}</span><span class="dots" role="img" aria-label="${week.filter(d=>met(k,d)).length} of the last 7 days">${week.map(d=>{const v=met(k,d);return`<i class="${v?'y':v===null?'q':''}"></i>`}).join('')}</span>`
+    return`<li>${own?`<button class="goal" data-a="habit" data-v="${esc(k)}" aria-pressed="${!!m}">${inside}</button>`:`<div class="goal">${inside}</div>`}</li>`}).join('')}</ul>
+<p class="small mute">The boxes are your last 7 days, ending today.</p>
+<button class="link" style="justify-self:start" data-a="tab" data-v="settings">${D.settings.habits.length?'Edit goals':'Edit goals or add your own'}</button></section>`}
+
 function vToday(){
-  const l=level(),n=weekDone(),g=D.settings.goal,left=g-n,did=logs().some(x=>x.d===today())
-  const head=did?'Done for today':l==='green'?'Push it today':l==='yellow'?'Keep it steady':l==='red'?'Take it easy':'Ready when you are'
-  const sub=(did?'':l==='green'?'You\'re well recovered. Go up in weight where it\'s suggested. ':l==='yellow'?'You\'re partly recovered. Stick with last time\'s weights and stop a couple of reps early. ':l==='red'?'Your body is asking for a light day. ':'')+(left>0?`${n} of ${g} workouts this week.`:`All ${g} workouts done this week.`)
-  const f=(v,u,t)=>v==null?'':`<div><b>${v}</b><span class="small mute">${t}</span></div>`
-  const h=W?.sleepMs==null?null:Math.floor(W.sleepMs/36e5)+':'+String(Math.floor(W.sleepMs/6e4)%60).padStart(2,'0')
-  const nums=W?[f(W.recovery==null?null:Math.round(W.recovery)+'%',0,'Recovery'),f(h,0,'Hours asleep'),f(W.strain?.toFixed(1),0,'Strain so far'),f(W.hrv==null?null:Math.round(W.hrv),0,'HRV (ms)'),f(W.rhr,0,'Resting heart rate'),f(W.steps?.toLocaleString(),0,'Steps')].join(''):''
-  const t=choose(),p=plan(t,D.settings.len)
-  return`<div class="hero"><div><h1>${head}</h1><p>${sub}</p></div>${stripes()}</div><div class="wrap">
+  const l=level(),x=day(today()),week=lastDays(7),top=Math.max(8*36e5,...week.map(d=>day(d).sleepMs??0))
+  const head=l==='green'?'Ready to go':l==='yellow'?'Keep it steady':l==='red'?'Take it easy':'Good to see you'
+  const sub=l==='green'?'You\'re well recovered. A good day to push.':l==='yellow'?'You\'re partly recovered. Normal day, nothing heroic.':l==='red'?'You\'re run down. Rest is the work today.':D.whoop.on?'Today\'s recovery isn\'t in yet. Open the WHOOP app to sync your strap.':'Connect WHOOP to see your sleep and recovery here.'
+  const t=choose(),did=logs().some(e=>e.d===today())
+  return`<div class="hero"><div><div class="row" style="align-items:flex-start"><p class="small" style="margin:0">${new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}</p><button class="link small" style="padding:0 0 10px 20px" data-a="tab" data-v="settings">Settings</button></div>
+${x.recovery!=null?`<div class="big">${Math.round(x.recovery)}<small>% recovered</small></div>`:''}<h1 style="${x.recovery!=null?'font-size:25px;margin-top:10px':''}">${head}</h1><p>${sub}</p>
+${W?`<div class="blanket">${week.map(d=>{const y=day(d),b=band(y.recovery);return`<button data-a="peek" data-v="${d}" class="${d===today()?'now':''}" aria-label="${wd(d,'long')}: ${y.sleepMs!=null?hm(y.sleepMs)+' asleep':'no sleep data'}, ${y.recovery!=null?Math.round(y.recovery)+'% recovery':'no recovery'}"><span>${wd(d)}</span>${y.sleepMs!=null?`<i style="width:${y.sleepMs/top*100}%;--c:${b?`var(${HUE[b]})`:'#8C9A94'}"></i>`:'<i class="none"></i>'}<span>${y.sleepMs!=null?hm(y.sleepMs):''}</span></button>`}).join('')}</div>
+<div class="key"><span style="--c:var(--hi)">67%+</span><span style="--c:var(--mid)">34 to 66%</span><span style="--c:var(--lo)">Under 34%</span></div><p class="small" style="margin-top:6px">Length is hours asleep. Color is recovery.</p>`:''}</div></div><div class="wrap">
+${flash?`<p class="note" role="status">${esc(flash)}</p>`:''}
+${D.whoop.on?(Wmsg||W?.missing.length?`<p class="note">${esc(Wmsg||`WHOOP didn't send your ${W.missing.join(', ')}. If that keeps happening, check those permissions in the WHOOP developer dashboard.`)}</p>`:!W?'<p class="mute">Getting your numbers…</p>':''):`<section class="stack">${connectBox()}</section>`}
+${goalList()}
+<section class="card"><div><h2>${cur?S[cur.type].n+' in progress':did?'Workout done':S[t].n}</h2><p class="mute">${cur?'Pick up where you left off.':did?'That\'s today\'s in the books.':D.settings.len+' minutes. '+why(t)}</p></div><button class="btn ${did&&!cur?'alt':''}" data-a="${cur?'resume':'tab'}" data-v="train">${cur?'Back to workout':'See workout'}</button></section>
+${D.whoop.on?'<button class="link" data-a="refresh">Refresh WHOOP</button>':''}${foot()}</div>`}
+
+/* Charts. All of a tab's charts share one selected day; tapping any of them moves the rest. */
+const CW=350,CH=150,PL=38,PR=2
+function frame(ds,body,marks,label){
+  const bw=(CW-PL-PR)/ds.length,x=i=>PL+bw*(i+.5),at=ds.indexOf(sel)
+  const yr=k=>k.slice(1,5),n=ds.length,step=Math.ceil(n/6)
+  const lab=(d,i)=>n===7&&d[0]!=='M'?wd(d):d[0]==='W'?((n-1-i)%5===0?md(d.slice(1)):''):d[0]==='M'?(n>18?(i===0&&d.slice(6)<'10'||d.slice(6)==='01'&&i<n-1?yr(d):''):(n-1-i)%step===0?new Date(d.slice(1)+'-15T12:00').toLocaleDateString('en-US',{month:'short'}):''):(n-1-i)%7===0&&i>1?md(d):''
+  const ticks=ds.map((d,i)=>{const s=lab(d,i);return s?`<text x="${Math.max(PL+10,Math.min(x(i),CW-18))}" y="${CH+18}" text-anchor="middle" ${i===at&&n===7?'style="fill:var(--ink);font-weight:700"':''}>${s}</text>`:''}).join('')
+  return`<svg class="ch" viewBox="0 0 ${CW} ${CH+24}" role="img" aria-label="${esc(label)}">${body}${marks(x,bw)}${ticks}${ds.map((d,i)=>`<rect data-a="sel" data-v="${d}" x="${PL+bw*i}" y="0" width="${bw}" height="${CH+24}" fill="transparent"/>`).join('')}</svg>`}
+const hline=(y,t,dash)=>`<line x1="${PL-4}" x2="${CW}" y1="${y}" y2="${y}" stroke="var(${dash?'--mute':'--grid'})" ${dash?'stroke-dasharray="4 4"':''}/>${t?`<text x="0" y="${y+4}">${t}</text>`:''}`
+const rtop=(x,y,w,h,r)=>{r=Math.min(r,w/2,h);return`M${x} ${y+h}V${y+r}q0 ${-r} ${r} ${-r}h${w-2*r}q${r} 0 ${r} ${r}V${y+h}z`}
+function bars(ds,get,o){
+  const max=o.max??(Math.max(o.goal??0,...ds.map(d=>get(d)??0))*1.12||1),Y=v=>CH-v/max*(CH-14)
+  return frame(ds,hline(CH),(x,bw)=>ds.map((d,i)=>{const v=get(d);if(v==null)return'';const w=Math.min(30,bw-(ds.length>40?1:ds.length>7?2.5:10));return`<path d="${rtop(x(i)-w/2,Y(v),w,Math.max(2,CH-Y(v)),4)}" fill="var(${o.color?.(v)??'--data'})" opacity="${d===sel?1:.5}"/>`}).join('')+(o.goal!=null?hline(Y(o.goal),o.goalText,1):'')+(o.lines??[]).map(v=>hline(Y(v),v+'%')).join(''),o.label)}
+function line(ds,get,o){
+  const vs=ds.map(get).filter(v=>v!=null);if(!vs.length)return''
+  const a=o.avg??avg(vs),pad=Math.max(2,(Math.max(...vs)-Math.min(...vs))*.18),lo=Math.min(...vs)-pad,hi=Math.max(...vs)+pad,Y=v=>12+(hi-v)/(hi-lo)*(CH-20)
+  return frame(ds,hline(CH)+hline(Y(a),Math.round(a),1),x=>{
+    let p='',pen=false;ds.forEach((d,i)=>{const v=get(d);if(v==null){pen=false;return}p+=(pen?'L':'M')+x(i)+' '+Y(v);pen=true})
+    const i=ds.indexOf(sel),v=i<0?null:get(sel)
+    return`<path d="${p}" fill="none" stroke="var(--data)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`+(ds.length===7?ds.map((d,j)=>get(d)==null?'':`<circle cx="${x(j)}" cy="${Y(get(d))}" r="3.5" fill="var(--data)"/>`).join(''):'')+(v!=null?`<line x1="${x(i)}" x2="${x(i)}" y1="0" y2="${CH}" stroke="var(--mute)" opacity=".45"/><circle cx="${x(i)}" cy="${Y(v)}" r="6.5" fill="var(--data)" stroke="var(--card)" stroke-width="2.5"/>`:'')},o.label)}
+function beds(ds){
+  const rows=ds.map(d=>day(d)).filter(x=>x.bed!=null);if(!rows.length)return''
+  const g=noon(D.settings.goals.bed),end=x=>{let w=noon(x.wake),b=noon(x.bed);return w<b?w+1440:w}
+  const lo=Math.min(g,...rows.map(x=>noon(x.bed)))-30,hi=Math.max(...rows.map(end))+15,Y=v=>(v-lo)/(hi-lo)*(CH-6)+3
+  return frame(ds,'',(x,bw)=>ds.map((d,i)=>{const s=day(d);if(s.bed==null)return'';const w=Math.min(18,bw-(ds.length>40?1:ds.length>7?3:10)),y=Y(noon(s.bed));return`<rect x="${x(i)-w/2}" y="${y}" width="${w}" height="${Math.max(3,Y(end(s))-y)}" rx="${Math.min(4,w/2)}" fill="var(--data)" opacity="${d===sel?1:.5}"/>`}).join('')+hline(Y(g),clockOf(D.settings.goals.bed).split(' ')[0],1),'Time asleep and time awake for each night')}
+const chart=(title,value,svg,note)=>`<section class="card"><div class="read"><h3>${title}</h3><b>${value??'No data'}</b></div>${svg||'<p class="mute">Nothing from WHOOP for these days.</p>'}${note?`<p class="small mute">${note}</p>`:''}</section>`
+const seg=()=>`<div class="seg" role="group" aria-label="Days shown">${[[7,'7 days'],[30,'30 days'],[180,'6 months'],[0,'All']].map(([n,s])=>`<button data-a="range" data-v="${n}" aria-pressed="${range===n}">${s}</button>`).join('')}</div>`
+function settle(key){const ds=span();if(!ds.includes(sel)||!sel)sel=[...ds].reverse().find(d=>day(d)[key]!=null)??today();return ds}
+const numbers=(heads,rows)=>`<details><summary>See the numbers</summary><table><tr>${heads.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c??''}</td>`).join('')}</tr>`).join('')}</table></details>`
+const empty=(cls,title)=>`<div class="hero ${cls}"><div><h1>${title}</h1><p>${D.whoop.on?(Wmsg||'Getting your numbers…'):'This fills in once WHOOP is connected.'}</p></div></div><div class="wrap">${D.whoop.on?'':connectBox()}${foot()}</div>`
+
+function vSleep(){
+  if(!W)return empty('night','Sleep')
+  const ds=settle('sleepMs'),x=day(sel),g=D.settings.goals,a=over(x=>x.sleepMs),diff=a==null?0:Math.round(a/6e4-g.sleep),mx=Math.max(x.light??0,x.deep??0,x.rem??0,x.awake??0)||1
+  const bedAvg=over(x=>x.bed==null?null:noon(x.bed)),wakeAvg=over(x=>x.wake)
+  const gap=x.need==null||x.sleepMs==null?null:Math.round((x.need-x.sleepMs)/6e4)
+  return`<div class="hero night"><div><p class="small" style="margin:0">${sel===today()?'Last night':title(sel)}</p>${x.sleepMs!=null?`<div class="big">${hm(x.sleepMs)}<small> asleep</small></div><p>${clockOf(x.bed)} to ${clockOf(x.wake)}.${gap==null?'':gap>10?` WHOOP says you needed ${hm(x.need)}, so you came up ${hm(gap*6e4)} short.`:' You got about what WHOOP says you needed.'}</p>`:'<h1>No sleep recorded</h1><p>Tap another day in the chart.</p>'}</div></div><div class="wrap">${seg()}
+${chart('Hours asleep',x.sleepMs!=null?hm(x.sleepMs):null,a!=null&&bars(ds,d=>day(d).sleepMs==null?null:day(d).sleepMs/36e5,{goal:g.sleep/60,goalText:hm(g.sleep*6e4),label:`Hours asleep, ${spanName()} view, average ${a?hm(a):''}`}),a==null?'':`Your ${spanName()} average is ${hm(a)}, ${Math.abs(diff)<=5?'right at your goal':hm(Math.abs(diff)*6e4)+(diff<0?' under':' over')+' your goal'}. The dashed line is your goal.`)}
+${x.sleepMs!=null?`<section class="card"><h3>Sleep stages</h3>${[['Deep',x.deep],['REM',x.rem],['Light',x.light],['Awake',x.awake]].map(([n,v])=>`<div class="stage"><span>${n}</span><i style="width:${v/mx*100}%;${n==='Awake'?'background:var(--mute)':''}"></i><span>${hm(v)}</span></div>`).join('')}<p class="small mute">Deep sleep repairs your body. REM helps memory and mood.</p></section>`:''}
+${chart('Bedtime',x.bed!=null?clockOf(x.bed):null,beds(ds),bedAvg==null?'':`On average you're asleep at ${clockOf(Math.round(bedAvg)+720)} and up at ${clockOf(Math.round(wakeAvg))}. The dashed line is your goal.`)}
+${numbers(['Day','Asleep','Bed','Up'],[...ds].reverse().filter(d=>day(d).sleepMs!=null).map(d=>[short(d),hm(day(d).sleepMs),clockOf(day(d).bed),clockOf(day(d).wake)]))}${foot()}</div>`}
+
+function vRec(){
+  if(!W)return empty('ember','Recovery')
+  const ds=settle('recovery'),x=day(sel),f=(v,u='')=>v==null?null:Math.round(v)+u,a=over(x=>x.recovery),h=over(x=>x.hrv),r=over(x=>x.rhr),b=band(x.recovery)
+  return`<div class="hero ember"><div><p class="small" style="margin:0">${sel===today()?'Today':title(sel)}</p>${x.recovery!=null?`<div class="big">${Math.round(x.recovery)}<small>% recovered</small></div><p>${b==='green'?'Green. Your body bounced back well.':b==='yellow'?'Yellow. Holding steady.':'Red. Your body is still catching up.'}</p>`:'<h1>No recovery recorded</h1><p>Tap another day in the chart.</p>'}</div></div><div class="wrap">${seg()}
+${chart('Recovery',f(x.recovery,'%'),a!=null&&bars(ds,d=>day(d).recovery,{max:100,color:v=>HUE[band(v)],lines:[34,67],label:`Recovery, ${spanName()} view, average ${f(a)}%`}),a==null?'':`Your ${spanName()} average is ${f(a)}%. 67% and up is green, under 34% is red.`)}
+${chart('Heart rate variability',f(x.hrv,' ms'),line(ds,d=>day(d).hrv,{avg:h,label:`HRV, ${spanName()} view, average ${f(h)} ms`}),h==null?'':`The dashed line is your average, ${f(h)} ms. Higher than your own average usually means better rested.`)}
+${chart('Resting heart rate',f(x.rhr,' bpm'),line(ds,d=>day(d).rhr,{avg:r,label:`Resting heart rate, ${spanName()} view, average ${f(r)}`}),r==null?'':`The dashed line is your average, ${f(r)} bpm. Lower than usual is a good sign.`)}
+${chart('Strain',x.strain?.toFixed(1),bars(ds,d=>day(d).strain,{max:21,label:`Daily strain, ${spanName()} view`}),'How hard your heart worked that day, on WHOOP\'s 0 to 21 scale.')}
+${numbers(['Day','Recovery','HRV','Resting HR','Strain'],[...ds].reverse().filter(d=>day(d).recovery!=null||day(d).strain!=null).map(d=>{const y=day(d);return[short(d),f(y.recovery,'%'),f(y.hrv),f(y.rhr),y.strain?.toFixed(1)]}))}${foot()}</div>`}
+
+/* Trends */
+function vTrends(){
+  if(!W)return empty('ember','Trends')
+  const ks=Object.keys(W.days).filter(k=>W.days[k].recovery!=null||W.days[k].sleepMs!=null).sort(),T=today(),G=D.settings.goals
+  const now=ks.filter(k=>k>shift(T,-30)),was=ks.filter(k=>k<=shift(T,-30)&&k>shift(T,-395)),at=(a,f)=>avg(a.map(k=>f(W.days[k])))
+  const R=Math.round,rows=[['Sleep',x=>x.sleepMs,v=>hm(v),1,6e5],['Asleep at',x=>x.bed==null?null:noon(x.bed),v=>clockOf(R(v)+720),-1,10],['Recovery',x=>x.recovery,v=>R(v)+'%',1,2],['HRV',x=>x.hrv,v=>R(v)+' ms',1,2],['Resting HR',x=>x.rhr,v=>R(v)+' bpm',-1,1],['Strain',x=>x.strain,v=>v.toFixed(1),0,.5],['Steps',x=>x.steps,v=>(R(v/100)*100).toLocaleString(),0,300]]
+    .map(([n,f,s,dir,min])=>{const a=at(now,f),b=at(was,f);if(a==null||b==null)return'';const d=a-b,same=Math.abs(d)<min,w=same?'Same':!dir?(d>0?'Higher':'Lower'):d*dir>0?'Better':'Worse';return`<tr><td>${n}</td><td>${s(b)}</td><td><b>${s(a)}</b></td><td>${w}</td></tr>`}).join('')
+  const rec=ks.filter(k=>W.days[k].recovery!=null),prev=k=>W.days[shift(k,-1)]??{},games=new Set(W.workouts.filter(w=>/volleyball|soccer/i.test(w.sport)).map(w=>w.d))
+  const pair=(h,an,bn,test)=>{const a=[],b=[];for(const k of rec){const v=test(k);if(v!=null)(v?a:b).push(W.days[k].recovery)}return a.length>9&&b.length>9?{h,an,bn,a:R(avg(a)),b:R(avg(b)),na:a.length,nb:b.length}:null}
+  const pairs=[pair('Sleeping enough',hm(G.sleep*6e4)+' or more','Less than that',k=>W.days[k].sleepMs==null?null:W.days[k].sleepMs/6e4>=G.sleep),
+    pair('Getting to bed on time','By '+clockOf(G.bed),'Later',k=>W.days[k].bed==null?null:noon(W.days[k].bed)<=noon(G.bed)),
+    pair('The day after a hard day','Strain 14 or more','Under 14',k=>prev(k).strain==null?null:prev(k).strain>=14),
+    pair('The day after a game','After a game','Other days',k=>games.has(shift(k,-1)))].filter(Boolean).sort((x,y)=>Math.abs(y.a-y.b)-Math.abs(x.a-x.b))
+  const bar=(n,v)=>`<div class="stage" style="grid-template-columns:128px 1fr 44px"><span>${n}</span><i style="width:${v}%"></i><span>${v}%</span></div>`
+  const wk=[1,2,3,4,5,6,0].map(i=>{const a=ks.filter(k=>new Date(k+'T12:00').getDay()===i);return{n:DAYS[i],r:at(a,x=>x.recovery),s:at(a,x=>x.sleepMs)}}).filter(x=>x.r!=null&&x.s!=null)
+  const by=f=>[...wk].sort((a,b)=>b[f]-a[f]),best=by('r')[0],worst=by('r').at(-1),short_=by('s').at(-1)
+  const lead=pairs.find(p=>Math.abs(p.a-p.b)>=5)
+  return`<div class="hero ember"><div><h1>Trends</h1><p>${ks.length?`${ks.length.toLocaleString()} days of WHOOP data, going back to ${new Date(ks[0]+'T12:00').toLocaleDateString('en-US',{month:'long',year:'numeric'})}.`:'No WHOOP data yet.'}</p></div></div><div class="wrap">
+<p class="note" id="fill" role="status" ${W.done?'hidden':''}>${esc(fillMsg())}</p>
+${rows?`<section class="card"><h2>Last 30 days against your usual</h2><table><tr><th></th><th>Usual</th><th>Now</th><th></th></tr>${rows}</table><p class="small mute">Usual is your average for up to a year before that.</p></section>`:''}
+${pairs.length?`<section class="card"><div><h2>What goes with better recovery</h2><p class="mute">${lead?(lead.a>lead.b?`The biggest gap: ${lead.h.charAt(0).toLowerCase()+lead.h.slice(1)}, ${lead.a-lead.b} points higher on average.`:`The biggest gap: ${lead.h.charAt(0).toLowerCase()+lead.h.slice(1)}, ${lead.b-lead.a} points lower on average.`):'Nothing stands out much yet.'}</p></div>${pairs.map(p=>`<div class="stack" style="gap:6px;padding-top:10px;border-top:1px solid var(--line)"><h3>${p.h}</h3>${bar(p.an,p.a)}${bar(p.bn,p.b)}<p class="small mute">${p.na.toLocaleString()} days against ${p.nb.toLocaleString()}</p></div>`).join('')}<p class="small mute">These are averages that go together. They don't prove one causes the other.</p></section>`:''}
+${wk.length===7&&ks.length>27?`<section class="card"><div><h2>Your week</h2><p class="mute">${best.r-worst.r>=4?`You recover best on ${best.n}s and worst on ${worst.n}s.`:'Your recovery is pretty even across the week.'} Your shortest sleep shows up on ${short_.n} mornings.</p></div>${wk.map(x=>`<div class="stage" style="grid-template-columns:96px 1fr 44px"><span>${x.n}</span><i style="width:${x.r}%"></i><span>${R(x.r)}%</span></div>`).join('')}<p class="small mute">Average recovery each morning, all your data.</p></section>`:''}
+<p class="mute">For the long view of any one number, open Sleep or Recovery and tap All.</p>${foot()}</div>`}
+/* Older WHOOP history comes in a few months at a time. It picks up where it left off if the app closes. */
+let filling=false,slow=false
+const fillMsg=()=>`Getting your older WHOOP history${W?.before?', back to '+new Date(W.before).toLocaleDateString('en-US',{month:'long',year:'numeric'})+' so far':''}. ${slow?'WHOOP asked for a short break, so this will continue in a minute.':'Keep the app open and the trends will fill in.'}`
+const quiet=()=>D&&tab!=='work'&&!/INPUT/.test(document.activeElement?.tagName??'')
+async function fill(){
+  if(filling||!W||W.done||!D?.whoop.on)return
+  filling=true;let n=0,bad=0
+  const wait=ms=>new Promise(r=>setTimeout(r,ms)),say=()=>{const e=$('#fill');if(e&&W)e.textContent=fillMsg()}
+  try{while(D?.whoop.on&&W&&!document.hidden){
+    try{const r=await api('whoop/older',{});slow=false;bad=0;if(!W)break;W.before=r.before;n++
+      if(r.done||n%3===0){W=await api('whoop/data');ls.set('wt_whoop',W);if(quiet()&&tab!=='settings')render()}else say()
+      if(r.done)break
+      await wait(r.calls*620)          // stay under WHOOP's limit of about 100 requests a minute
+    }catch(e){if(e.status===409||e.status===401||++bad>6)break;slow=true;say();await wait(30e3)}}}
+  finally{filling=false}}
+
+function vTrain(){
+  const n=weekDone(),g=D.settings.goal,did=logs().some(x=>x.d===today()),t=choose(),p=plan(t,D.settings.len)
+  return`<div class="hero"><div><h1>${did?'Done for today':'Workouts'}</h1><p>${n>=g?`All ${g} workouts done this week.`:`${n} of ${g} workouts this week.`}</p></div>${stripes()}</div><div class="wrap">
 ${flash?`<p class="note" role="status">${esc(flash)}</p>`:''}
 ${cur?`<section class="stack"><h2>${S[cur.type].n} is in progress</h2><button class="btn" data-a="resume">Back to workout</button></section>`:`<section class="stack">
 <div><h2>${did?'Want another? ':''}${S[t].n}</h2><p class="mute">${why(t)}</p></div>
@@ -211,8 +389,7 @@ ${cur?`<section class="stack"><h2>${S[cur.type].n} is in progress</h2><button cl
 <ul class="plan">${p.map(e=>`<li><span>${X[e.id].n}</span><span>${e.sets.length>1?e.sets.length+' × ':''}${unit(X[e.id],e.sets[0].r)}${e.w?', '+e.w+' lb':''}</span></li>`).join('')}</ul>
 <button class="btn" data-a="start" data-v="${t}">Start workout</button>
 ${picking?`<div class="stack" style="gap:8px">${Object.keys(S).map(k=>`<button class="btn alt" data-a="pick" data-v="${k}">${S[k].n}</button>`).join('')}</div>`:'<button class="link" data-a="picking">Choose a different workout</button>'}</section>`}
-<section class="stack"><div class="row"><h3>WHOOP today</h3>${D.whoop.on?'<button class="link small" data-a="refresh">Refresh</button>':''}</div>
-${D.whoop.on?(Wmsg?`<p class="mute">${esc(Wmsg)}</p>`:'')+(W?`<div class="nums">${nums}</div>${W.recovery==null&&!W.missing.includes('recovery')?'<p class="small mute">Today\'s recovery isn\'t in yet. Open the WHOOP app to sync your strap.</p>':''}${W.missing.length?`<p class="small mute">WHOOP didn't send your ${esc(W.missing.join(', '))}. If that keeps happening, check those permissions in the WHOOP developer dashboard.</p>`:''}`:Wmsg?'':'<p class="mute">Getting your numbers…</p>'):connectBox()}</section>${foot()}</div>`}
+${hist()}${foot()}</div>`}
 const connectBox=()=>D.whoop.keys?`<p class="mute">${D.whoop.lost?'WHOOP signed you out. Connect again to get your recovery back.':'Connect WHOOP so workouts can follow your recovery.'}</p><a class="btn alt" href="/api/whoop/connect">Connect WHOOP</a>`:'<p class="mute">The WHOOP keys aren\'t reaching the app. Check WHOOP_CLIENT_ID and WHOOP_CLIENT_SECRET in Netlify, then redeploy.</p>'
 
 function vWork(){
@@ -224,28 +401,34 @@ ${x.w?`<div class="row"><span>${e.up?'Up 5 lb from last time':e.w?'Weight':'Pick
 <div>${e.sets.map((s,j)=>`<div class="set"><button class="chk" data-a="ok" data-i="${i}" data-j="${j}" aria-pressed="${s.ok}"><i></i>${x.one?'Done':'Set '+(j+1)}</button><div class="step"><button data-a="r" data-i="${i}" data-j="${j}" data-v="-1" aria-label="Fewer">−</button><output style="width:72px">${unit(x,s.r)}</output><button data-a="r" data-i="${i}" data-j="${j}" data-v="1" aria-label="More">+</button></div></div>`).join('')}</div>${x.per?`<p class="small mute">Counts are for ${x.per}.</p>`:''}</section>`}).join('')}
 <button class="btn" data-a="finish" ${done?'':'disabled'}>${done===all?'Finish workout':'Finish early'}</button><button class="link" data-a="discard">Throw out this workout</button></div>`}
 
-function vHist(){
+function hist(){
   const by={};for(const l of logs())(by[l.d]??=[]).push({l,at:l.at})
-  for(const w of W?.workouts??[])(by[iso(new Date(w.start))]??=[]).push({w,at:+new Date(w.start)})
+  for(const w of W?.workouts??[])(by[w.d]??=[]).push({w,at:w.at})
   const ds=Object.keys(by).sort().reverse(),lift={}
   for(const l of logs().reverse())for(const e of l.ex)if(e.w&&e.sets.length)(lift[e.id]??=[]).push(e.w)
   const lifts=Object.entries(lift).filter(([id,a])=>X[id]&&a.length>1)
   const cap=s=>{s=s.replace(/[-_]/g,' ');return s[0].toUpperCase()+s.slice(1)}
-  return`<div class="wrap top"><h1>History</h1>
+  const show=ds.slice(0,older)
+  return`<h2>History</h2>
 ${lifts.length?`<section class="stack"><h3>Your lifts, first to latest</h3><ul class="plan">${lifts.map(([id,a])=>`<li><span>${X[id].n}</span><span>${a[0]} to ${a.at(-1)} lb</span></li>`).join('')}</ul></section>`:''}
-${ds.length?ds.map(d=>`<section class="day"><h3>${nice(d)}</h3>${by[d].sort((a,b)=>a.at-b.at).map(({l,w})=>l?`<details><summary><b>${esc(S[l.type]?.n??'Workout')}</b>, ${l.mins} min</summary><div style="padding:8px 0 4px 16px">${l.ex.map(e=>`<p class="small">${esc(X[e.id]?.n??e.id)}: ${e.sets.join(', ')}${{sec:' sec',min:' min'}[X[e.id]?.u]??' reps'}${e.w?' at '+e.w+' lb':''}</p>`).join('')}<button class="link small err" data-a="del" data-v="${esc(l.id)}">Delete workout</button></div></details>`:`<p>${esc(cap(w.sport))}, ${Math.round((new Date(w.end)-new Date(w.start))/6e4)} min <span class="mute small">from WHOOP${w.strain==null?'':', strain '+w.strain.toFixed(1)}</span></p>`).join('')}</section>`).join(''):'<p class="mute">Finish a workout and it shows up here, along with the games and rides WHOOP picks up.</p>'}${foot()}</div>`}
+${ds.length?show.map(d=>`<section class="day"><h3>${nice(d)}</h3>${by[d].sort((a,b)=>a.at-b.at).map(({l,w})=>l?`<details><summary><b>${esc(S[l.type]?.n??'Workout')}</b>, ${l.mins} min</summary><div style="padding:8px 0 4px 16px">${l.ex.map(e=>`<p class="small">${esc(X[e.id]?.n??e.id)}: ${e.sets.join(', ')}${{sec:' sec',min:' min'}[X[e.id]?.u]??' reps'}${e.w?' at '+e.w+' lb':''}</p>`).join('')}<button class="link small err" data-a="del" data-v="${esc(l.id)}">Delete workout</button></div></details>`:`<p>${esc(cap(w.sport))}, ${w.mins} min <span class="mute small">from WHOOP${w.strain==null?'':', strain '+w.strain.toFixed(1)}</span></p>`).join('')}</section>`).join(''):'<p class="mute">Finish a workout and it shows up here, along with the games and rides WHOOP picks up.</p>'}${ds.length>show.length?'<button class="link" data-a="older">Show older</button>':''}`}
 
-function vSet(){return`<div class="wrap top"><h1>Settings</h1>
+const stepRow=(name,val,k,by,w=92)=>`<div class="row"><span>${name}</span><div class="step"><button data-a="g" data-k="${k}" data-v="${-by}" aria-label="Lower ${name}">−</button><output style="width:${w}px">${val}</output><button data-a="g" data-k="${k}" data-v="${by}" aria-label="Raise ${name}">+</button></div></div>`
+const IDEAS=['Stretch 5 minutes','No screens in bed','Drink enough water','No alcohol','Get outside','Meditate']
+function vSet(){const g=D.settings.goals,H=D.settings.habits;return`<div class="wrap top"><div class="row"><h1>Settings</h1><button class="link" data-a="tab" data-v="today">Done</button></div>
+<section class="card"><h2>Goals</h2>${stepRow('Hours asleep',hm(g.sleep*6e4),'sleep',15)}${stepRow('Asleep by',clockOf(g.bed),'bed',15)}${stepRow('Steps a day',g.steps.toLocaleString(),'steps',500)}
+<div class="row"><span>Workouts a week</span><div class="step"><button data-a="goal" data-v="-1" aria-label="Fewer workouts">−</button><output style="width:92px">${D.settings.goal}</output><button data-a="goal" data-v="1" aria-label="More workouts">+</button></div></div></section>
+<section class="card"><div><h2>Your own daily goals</h2><p class="mute">Check these off yourself on the Today screen.</p></div>${H.map(h=>`<div class="row"><b>${esc(h.n)}</b><button class="link small" data-a="unhabit" data-v="${esc(h.id)}" aria-label="Remove ${esc(h.n)}">Remove</button></div>`).join('')}
+${H.length<12?`<form id="addhabit" class="row"><input class="field" name="n" maxlength="40" placeholder="Read before bed" aria-label="New daily goal" required><button class="btn" style="width:auto">Add</button></form><div class="chips">${IDEAS.filter(n=>!H.some(h=>h.n===n)).map(n=>`<button data-a="idea" data-v="${n}">+ ${n}</button>`).join('')}</div>`:''}</section>
 <section class="stack"><div><h3>Game days</h3><p class="mute">No leg workouts on these days or the day before.</p></div><div class="seg">${DAYS.map((d,i)=>`<button data-a="gd" data-v="${i}" aria-pressed="${D.settings.gameDays.includes(i)}" aria-label="${d}">${d.slice(0,2)}</button>`).join('')}</div></section>
-<section class="row"><h3>Workouts per week</h3><div class="step"><button data-a="goal" data-v="-1" aria-label="Fewer">−</button><output>${D.settings.goal}</output><button data-a="goal" data-v="1" aria-label="More">+</button></div></section>
 <section class="stack"><h3>WHOOP</h3>${D.whoop.on?'<p class="mute">Connected.</p><button class="btn alt" data-a="unwhoop">Disconnect WHOOP</button>':connectBox()}</section>
 <button class="btn alt" data-a="logout">Sign out</button>${foot()}</div>`}
 
 function render(top){
   const s=$('#scr'),y=s.scrollTop,work=D&&cur&&tab==='work'
-  s.innerHTML=!D?vLogin():work?vWork():tab==='history'?vHist():tab==='settings'?vSet():vToday()
+  s.innerHTML=!D?vLogin():work?vWork():({sleep:vSleep,recovery:vRec,train:vTrain,trends:vTrends,settings:vSet}[tab]??vToday)()
   $('#nav').hidden=!D||work
-  $('#nav').innerHTML=[['today','Today'],['history','History'],['settings','Settings']].map(([k,n])=>`<button data-a="tab" data-v="${k}" ${tab===k?'aria-current="page"':''}>${n}</button>`).join('')
+  $('#nav').innerHTML=[['today','Today'],['sleep','Sleep'],['recovery','Recovery'],['trends','Trends'],['train','Workouts']].map(([k,n])=>`<button data-a="tab" data-v="${k}" ${tab===k?'aria-current="page"':''}>${n}</button>`).join('')
   s.scrollTop=top?0:y;clock()}
 function clock(){const c=$('#clock');if(c&&cur)c.textContent=Math.max(0,Math.floor((Date.now()-cur.start)/6e4))+' min in'}
 setInterval(clock,5000)
@@ -253,12 +436,19 @@ const keep=()=>ls.set('wt_cur',cur)
 const setting=o=>{Object.assign(D.settings,o);send('settings',o);render()}
 
 const A={
-tab(v){tab=v;flash='';justDid=false;picking=false;render(1)},
+tab(v){tab=v;sel='';flash='';justDid=false;picking=false;render(1)},
 len(v){setting({len:+v})},
+sel(v){sel=v;render()},range(v){range=+v;sel='';render()},older(){older+=30;render()},
+peek(v){tab='sleep';range=7;sel=v;render(1)},
+habit(v){const b={d:today(),id:v,on:!D.checks[today()]?.[v]};mark(b);send('check',b);render()},
+addHabit(n){n=n.trim();if(n)setting({habits:[...D.settings.habits,{id:'h'+Date.now().toString(36),n,at:today()}]})},
+idea(v){A.addHabit(v)},
+unhabit(v){if(confirm('Remove this daily goal?'))setting({habits:D.settings.habits.filter(h=>h.id!==v)})},
+g(v,b){const g={...D.settings.goals},k=b.k;g[k]+=+v;if(k==='bed')g.bed=(g.bed+1440)%1440;if(k==='sleep')g.sleep=Math.min(720,Math.max(240,g.sleep));if(k==='steps')g.steps=Math.min(50000,Math.max(500,g.steps));setting({goals:g})},
 picking(){picking=true;render()},
 pick(v){pick=v;picking=false;render(1)},
 start(v){cur={id:'w'+Date.now().toString(36),type:v,start:Date.now(),ex:plan(v,D.settings.len)};keep();flash='';tab='work';render(1)},
-resume(){tab='work';render(1)},back(){tab='today';render(1)},
+resume(){tab='work';render(1)},back(){tab='train';render(1)},
 ok(v,b){const e=cur.ex[b.i],s=e.sets[b.j];s.ok=!s.ok;keep();render()},
 r(v,b){const e=cur.ex[b.i],s=e.sets[b.j],k=X[e.id].u==='sec'?5:1,n=Math.max(1,s.r+v*k);for(let j=+b.j;j<e.sets.length;j++)if(j==b.j||!e.sets[j].ok)e.sets[j].r=n;keep();render()},
 w(v,b){const e=cur.ex[b.i];e.w=Math.min(1000,Math.max(0,e.w+ +v));e.up=false;keep();render()},
@@ -272,31 +462,32 @@ swap(v,b){
 finish(){
   const d=new Date(cur.start),l={id:cur.id,d:iso(d),type:cur.type,at:Date.now(),mins:Math.min(600,Math.max(1,Math.round((Date.now()-cur.start)/6e4))),
     ex:cur.ex.map(e=>({id:e.id,w:X[e.id].w?e.w:0,sets:e.sets.filter(s=>s.ok).map(s=>s.r)})).filter(e=>e.sets.length)}
-  const before=weekDone();D.logs[l.id]=l;cur=null;ls.del('wt_cur');pick=null;tab='today';justDid=weekDone()>before
+  const before=weekDone();D.logs[l.id]=l;cur=null;ls.del('wt_cur');pick=null;tab='train';justDid=weekDone()>before
   flash=`${S[l.type].n} saved.`;render(1)
   send('log',l).then(()=>{if(queue.length&&D){flash='Saved on this phone. It\'ll sync when you\'re back online.';render()}})},
-discard(){if(confirm('Throw out this workout? Nothing from it will be saved.')){cur=null;ls.del('wt_cur');tab='today';render(1)}},
+discard(){if(confirm('Throw out this workout? Nothing from it will be saved.')){cur=null;ls.del('wt_cur');tab='train';render(1)}},
 del(v){if(confirm('Delete this workout? This can\'t be undone.')){delete D.logs[v];send('delete',{id:v});render()}},
 gd(v){const g=D.settings.gameDays;setting({gameDays:g.includes(+v)?g.filter(x=>x!=v):[...g,+v]})},
 goal(v){setting({goal:Math.min(7,Math.max(1,D.settings.goal+ +v))})},
 refresh(){whoop(true)},
-async unwhoop(){if(!confirm('Disconnect WHOOP? Your saved workouts stay.'))return;try{await api('whoop/disconnect',{});D.whoop.on=false;W=null;render()}catch(e){alert(e.message)}},
-async logout(){if(queue.length&&!confirm('Some changes haven\'t synced yet. They\'ll stay on this phone until you sign back in. Sign out?'))return;try{await api('logout',{});D=null;W=null;fresh=false;tab='today';render(1)}catch(e){alert(e.message)}}}
+async unwhoop(){if(!confirm('Disconnect WHOOP? Your saved workouts stay.'))return;try{await api('whoop/disconnect',{});D.whoop.on=false;W=null;ls.del('wt_whoop');render()}catch(e){alert(e.message)}},
+async logout(){if(queue.length&&!confirm('Some changes haven\'t synced yet. They\'ll stay on this phone until you sign back in. Sign out?'))return;try{await api('logout',{});D=null;W=null;ls.del('wt_whoop');ls.del('wt_data');fresh=false;tab='today';render(1)}catch(e){alert(e.message)}}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b.dataset.v,b.dataset)})
 document.addEventListener('change',e=>{const i=e.target.dataset?.w;if(i!=null&&cur){const n=parseFloat(e.target.value);cur.ex[i].w=n>0&&n<=1000?n:0;cur.ex[i].up=false;keep();e.target.value=cur.ex[i].w||''}})
-document.addEventListener('submit',async e=>{e.preventDefault();const b=e.target.querySelector('button');b.disabled=true
+document.addEventListener('submit',async e=>{e.preventDefault();if(e.target.id==='addhabit'){A.addHabit(e.target.n.value);return}
+  const b=e.target.querySelector('button');b.disabled=true
   try{await api('login',{pass:e.target.pass.value});await load()}catch(x){b.disabled=false;$('#lerr').textContent=x.status?x.message:'Can\'t reach the server. Check your connection.'}})
 
 async function whoop(now){
   if(!D?.whoop.on)return
   if(now){Wmsg='Refreshing…';render()}
-  try{W=await api('whoop/data'+(now?'?now':''));Wmsg=''}
+  try{W=await api('whoop/data'+(now?'?now':''));ls.set('wt_whoop',W);Wmsg=''}
   catch(e){if(e.status===409){D.whoop.on=false;D.whoop.lost=true;W=null;Wmsg=''}else Wmsg='WHOOP isn\'t answering right now. Try Refresh in a minute.'}
   // Don't redraw mid-workout: it could interrupt typing a weight.
-  if(D&&tab!=='work')render()}
+  if(D&&tab!=='work'&&!/INPUT/.test(document.activeElement?.tagName))render();fill()}
 async function load(){
-  try{D=await api('state');D.settings.swaps??={};replay();ls.set('wt_data',D);flush()}
-  catch(e){if(e.status===401){D=null;fresh=!!e.fresh}else{D=ls.get('wt_data',null);if(D){replay();flash='You\'re offline. Workouts save on this phone and sync later.'}else{$('#scr').innerHTML='<div class="wrap top"><h1>Can\'t load</h1><p>Check your connection, then reopen the app.</p></div>';return}}}
+  try{D=await api('state');D.settings.swaps??={};W??=D.whoop.on?ls.get('wt_whoop',null):null;replay();ls.set('wt_data',D);flush()}
+  catch(e){if(e.status===401){D=null;fresh=!!e.fresh}else{D=ls.get('wt_data',null);if(D){W=ls.get('wt_whoop',null);replay();flash='You\'re offline. Workouts save on this phone and sync later.'}else{$('#scr').innerHTML='<div class="wrap top"><h1>Can\'t load</h1><p>Check your connection, then reopen the app.</p></div>';return}}}
   render(1);whoop()}
 const back=new URLSearchParams(location.search).get('whoop')
 if(back){history.replaceState(0,'','/');flash={connected:'WHOOP is connected.',denied:'WHOOP wasn\'t connected. Try again when you\'re ready.',expired:'That WHOOP sign-in timed out. Tap Connect WHOOP to try again.',

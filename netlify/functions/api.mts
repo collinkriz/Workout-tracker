@@ -2,7 +2,7 @@ import { getStore } from "@netlify/blobs"
 import type { Config } from "@netlify/functions"
 import { createHash, randomBytes, scryptSync, timingSafeEqual } from "node:crypto"
 
-// Blobs: "auth" (passcode, sign-ins), "data" (workouts, settings), "whoop" (tokens), "cache" (last WHOOP pull).
+// Blobs: "auth" (passcode, sign-ins), "data" (workouts, settings), "whoop" (tokens), "archive" (WHOOP history).
 const WH = "https://api.prod.whoop.com"
 const SCOPES = "read:recovery read:cycles read:sleep read:workout offline"
 const store = () => getStore({ name: "workout-tracker", consistency: "strong" })
@@ -30,7 +30,12 @@ async function update<T>(s: Store, key: string, make: () => any, fn: (d: any) =>
 }
 const newAuth = () => ({ hash: "", salt: "", tokens: {} as Record<string, number>, fails: [] as number[] })
 // gameDays: 0 is Sunday
-const newData = () => ({ logs: {} as Record<string, any>, settings: { gameDays: [0, 1, 4], goal: 5, len: 15, swaps: {} as Record<string, string> } })
+const newData = () => ({ logs: {} as Record<string, any>, settings: { gameDays: [0, 1, 4], goal: 5, len: 15, swaps: {} as Record<string, string>,
+  // sleep and bed are minutes (bed counts from midnight)
+  goals: { sleep: 450, bed: 1350, steps: 8000 }, habits: [] as { id: string, n: string, at: string }[] },
+  checks: {} as Record<string, Record<string, 1>> })
+// Fills in settings added since the data was first saved.
+const withDefaults = (d: any) => { const n = newData(); d.settings = { ...n.settings, ...d.settings, goals: { ...n.settings.goals, ...d.settings?.goals } }; d.checks ??= {}; return d }
 const newWhoop = () => ({ access: "", refresh: "", exp: 0, lock: 0, state: "", stateAt: 0, bad: false })
 
 /* Passcode */
@@ -73,6 +78,11 @@ function cleanLog(l: any) {
   }
 }
 function setSettings(d: any, v: any) {
+  withDefaults(d)
+  const g = v?.goals
+  if (g) for (const [k, lo, hi] of [["sleep", 240, 720], ["bed", 0, 1439], ["steps", 500, 50000]] as const) { const n = num(g[k], lo, hi); if (n !== null) d.settings.goals[k] = Math.round(n) }
+  if (Array.isArray(v?.habits)) d.settings.habits = v.habits.filter((h: any) => ID.test(h?.id) && DAY.test(h?.at) && String(h?.n ?? "").trim()).slice(0, 12)
+    .map((h: any) => ({ id: h.id, n: String(h.n).trim().slice(0, 40), at: h.at }))
   if (Array.isArray(v?.gameDays)) d.settings.gameDays = [...new Set(v.gameDays.filter((x: any) => Number.isInteger(x) && x >= 0 && x < 7))]
   if (Number.isInteger(v?.goal) && v.goal >= 1 && v.goal <= 7) d.settings.goal = v.goal
   if ([15, 30, 45].includes(v?.len)) d.settings.len = v.len
@@ -111,36 +121,101 @@ async function access(s: Store, stale = ""): Promise<string> {
   }
   throw new Oops("busy", 503)
 }
-async function pull(s: Store, force: boolean) {
-  const old: any = await s.get("cache", { type: "json" })
-  if (old && Date.now() - old.at < (force ? 20e3 : 5 * 60e3)) return old
-  let tok = await access(s)
-  const since = new Date(Date.now() - 30 * 864e5).toISOString()
+// The calendar day something happened where the person was.
+const local = (at: string, off: string, addH = 0) => {
+  const m = /([+-])(\d\d):?(\d\d)/.exec(off ?? ""), ms = m ? (m[1] === "-" ? -1 : 1) * (+m[2] * 60 + +m[3]) * 6e4 : 0
+  return new Date(Date.parse(at) + ms + addH * 36e5).toISOString()
+}
+const mins = (i: string) => +i.slice(11, 13) * 60 + +i.slice(14, 16)
+// "archive" holds every day WHOOP has given us. Recent days refresh often; older ones are filled in once, a window at a time.
+const newArchive = () => ({ at: 0, days: {} as Record<string, any>, workouts: {} as Record<string, any>, missing: [] as string[], before: "", empty: 0, done: false })
+const show = (a: any) => ({ at: a.at, days: a.days, workouts: Object.values(a.workouts), missing: a.missing, before: a.before, done: a.done })
+
+async function range(s: Store, start: string, end: string, strict: boolean) {
+  let tok = await access(s), calls = 0
   const get = async (path: string): Promise<any[] | null> => {
+    const all: any[] = []
     try {
-      const go = (t: string) => fetch(WH + "/developer/v2/" + path, { headers: { authorization: "Bearer " + t }, signal: AbortSignal.timeout(7000) })
-      let r = await go(tok)
-      if (r.status === 401) { tok = await access(s, tok); r = await go(tok) }
-      if (!r.ok) { console.error("WHOOP", path.split("?")[0], r.status); return null }
-      return ((await r.json()) as any).records ?? []
-    } catch (e) { if (e instanceof Oops && e.message === "reconnect") throw e; console.error("WHOOP", path.split("?")[0], String(e)); return null }
+      let next = ""
+      for (let page = 0; page < 8; page++) {
+        const u = `${WH}/developer/v2/${path}?${new URLSearchParams({ limit: "25", start, ...(end ? { end } : {}), ...(next ? { nextToken: next } : {}) })}`
+        const go = (t: string) => { calls++; return fetch(u, { headers: { authorization: "Bearer " + t }, signal: AbortSignal.timeout(7000) }) }
+        const used = tok; let r = await go(used)
+        if (r.status === 401) { tok = await access(s, used); r = await go(tok) }
+        if (!r.ok) {
+          console.error("WHOOP", path, r.status)
+          if (strict && (r.status === 429 || r.status >= 500)) throw new Oops("busy", 503)
+          return page ? all : null
+        }
+        const j: any = await r.json(); all.push(...(j.records ?? []))
+        if (!(next = j.next_token ?? "")) break
+      }
+      return all
+    } catch (e) {
+      if (e instanceof Oops && (strict || e.message === "reconnect")) throw e
+      console.error("WHOOP", path, String(e))
+      if (strict) throw new Oops("busy", 503)
+      return all.length ? all : null
+    }
   }
-  // One at a time for the first call so an expired token is replaced once, then the rest together.
-  const cycles = await get("cycle?limit=3")
-  const [recs, sleeps, works] = await Promise.all([get("recovery?limit=3"), get("activity/sleep?limit=6"), get("activity/workout?limit=25&start=" + since)])
-  if (!cycles && !recs && !works) throw new Oops("busy", 503)
-  const c = cycles?.[0], rec = recs?.find(x => c && x.cycle_id === c.id), sl = sleeps?.find(x => !x.nap && (rec ? x.id === rec.sleep_id : c && x.cycle_id === c.id))
-  const st = sl?.score?.stage_summary
-  const out = {
-    at: Date.now(),
-    recovery: rec?.score?.recovery_score ?? null, hrv: rec?.score?.hrv_rmssd_milli ?? null, rhr: rec?.score?.resting_heart_rate ?? null,
-    sleepMs: st ? st.total_light_sleep_time_milli + st.total_slow_wave_sleep_time_milli + st.total_rem_sleep_time_milli : null,
-    strain: c?.score?.strain ?? null, steps: c?.step_count ?? c?.score?.step_count ?? null, cycleStart: c?.start ?? null,
-    workouts: (works ?? []).map(w => ({ id: String(w.id), sport: String(w.sport_name ?? "Activity"), start: w.start, end: w.end, strain: w.score?.strain ?? null, hr: w.score?.average_heart_rate ?? null })),
-    missing: [["recovery", recs], ["strain and steps", cycles], ["sleep", sleeps], ["workouts", works]].filter(x => !x[1]).map(x => x[0]),
+  const [cycles, recs, sleeps, works] = await Promise.all([get("cycle"), get("recovery"), get("activity/sleep"), get("activity/workout")])
+  // Everything is filed under the day you woke up.
+  const days: Record<string, any> = {}, sleepDay: Record<string, string> = {}, cycleDay: Record<string, string> = {}, R = Math.round
+  for (const x of sleeps ?? []) {
+    if (x.nap || !x.end) continue
+    const st = x.score?.stage_summary, woke = local(x.end, x.timezone_offset), d = woke.slice(0, 10); sleepDay[x.id] = d
+    if (!st) continue
+    const deep = R(st.total_slow_wave_sleep_time_milli), rem = R(st.total_rem_sleep_time_milli), light = R(st.total_light_sleep_time_milli), sleepMs = deep + rem + light
+    if (!sleepMs || (days[d]?.sleepMs ?? 0) >= sleepMs) continue
+    const n = x.score.sleep_needed
+    days[d] = { sleepMs, deep, rem, light, awake: R(st.total_awake_time_milli ?? 0), bed: mins(local(x.start, x.timezone_offset)), wake: mins(woke),
+      need: n ? R(Math.max(0, n.baseline_milli + (n.need_from_sleep_debt_milli ?? 0) + (n.need_from_recent_strain_milli ?? 0) + (n.need_from_recent_nap_milli ?? 0))) : null }
   }
-  await s.setJSON("cache", out)
-  return out
+  const byCycle = Object.fromEntries((cycles ?? []).map(c => [c.id, c]))
+  for (const x of recs ?? []) {
+    const c = byCycle[x.cycle_id], d = sleepDay[x.sleep_id] ?? (c && local(c.start, c.timezone_offset, 12).slice(0, 10))
+    if (!d) continue
+    cycleDay[x.cycle_id] = d
+    if (x.score) Object.assign(days[d] ??= {}, { recovery: R(x.score.recovery_score), hrv: R(x.score.hrv_rmssd_milli * 10) / 10, rhr: R(x.score.resting_heart_rate) })
+  }
+  for (const c of cycles ?? []) {
+    const d = cycleDay[c.id] ?? local(c.start, c.timezone_offset, 12).slice(0, 10), o = days[d] ??= {}
+    if (c.score) o.strain = Math.max(o.strain ?? 0, R((c.score.strain ?? 0) * 10) / 10)
+    const n = c.step_count ?? c.score?.step_count; if (n != null) o.steps = Math.max(o.steps ?? 0, n)
+  }
+  const workouts: Record<string, any> = {}
+  for (const w of works ?? []) if (w.end) workouts[w.id] = { sport: String(w.sport_name ?? "Activity"), d: local(w.start, w.timezone_offset).slice(0, 10), at: Date.parse(w.start), mins: R((Date.parse(w.end) - Date.parse(w.start)) / 6e4), strain: w.score?.strain == null ? null : R(w.score.strain * 10) / 10 }
+  const missing = [["recovery", recs], ["strain and steps", cycles], ["sleep", sleeps], ["workouts", works]].filter(x => !x[1]).map(x => x[0] as string)
+  return { days, workouts, missing, calls, found: [cycles, recs, sleeps, works].some(x => x?.length) }
+}
+function merge(a: any, r: { days: any, workouts: any }) {
+  for (const [d, v] of Object.entries<any>(r.days)) {
+    const o = a.days[d] ?? {}
+    a.days[d] = { ...o, ...v }
+    for (const k of ["strain", "steps"]) if (o[k] != null || v[k] != null) a.days[d][k] = Math.max(o[k] ?? 0, v[k] ?? 0)
+  }
+  Object.assign(a.workouts, r.workouts)
+}
+async function pull(s: Store, force: boolean) {
+  const old: any = await s.get("archive", { type: "json" })
+  if (old && Date.now() - old.at < (force ? 20e3 : 5 * 60e3)) return show(old)
+  const start = new Date(Date.now() - 31 * 864e5).toISOString(), r = await range(s, start, "", false)
+  if (r.missing.length === 4) throw new Oops("busy", 503)
+  return show(await update(s, "archive", newArchive, a => { merge(a, r); a.at = Date.now(); a.missing = r.missing; a.before ||= start; return a }))
+}
+// One 75-day step further back. The app calls this until it says done.
+async function older(s: Store) {
+  const a: any = await s.get("archive", { type: "json" })
+  if (!a?.before || a.done) return { done: !!a?.done, before: a?.before ?? "", calls: 0 }
+  const from = new Date(Date.parse(a.before) - 75 * 864e5).toISOString()
+  // Two days of overlap so nights on the seam aren't split.
+  const r = await range(s, from, new Date(Date.parse(a.before) + 2 * 864e5).toISOString(), true)
+  // The overlap always finds something, so only days before the seam count as progress.
+  const fresh = Object.keys(r.days).some(d => d < a.before.slice(0, 10))
+  return await update(s, "archive", newArchive, x => {
+    if (x.before === a.before) { merge(x, r); x.before = from; x.empty = fresh ? 0 : x.empty + 1; x.done = x.empty >= 5 || from < "2014" }
+    return { done: x.done, before: x.before, calls: r.calls }
+  })
 }
 const home = (req: Request, q: string) => new Response(null, { status: 302, headers: { location: new URL("/?" + q, req.url).href, "cache-control": "no-store" } })
 
@@ -161,7 +236,7 @@ export default async (req: Request) => {
       const r = await form({ grant_type: "authorization_code", code: q.get("code")!, client_id: k.id, client_secret: k.secret, redirect_uri: callbackUrl(req) })
       if (!r.ok) { console.error("WHOOP token", r.status, (await r.text()).slice(0, 300)); return home(req, r.status === 401 ? "whoop=keys" : "whoop=failed") }
       const t: any = await r.json()
-      await update(s, "whoop", newWhoop, d => keepTokens(d, t)); await s.delete("cache")
+      await update(s, "whoop", newWhoop, d => keepTokens(d, t)); await s.delete("archive")
       return home(req, "whoop=connected")
     }
     if (post && !(req.headers.get("content-type") ?? "").includes("application/json")) throw new Oops("Bad request.")
@@ -172,11 +247,16 @@ export default async (req: Request) => {
       return json({ error: "Sign in first.", fresh: !a?.hash }, 401)
     }
     if (path === "state" && !post) {
-      const d = { ...newData(), ...(await s.get("data", { type: "json" }) ?? {}) }, w: any = await s.get("whoop", { type: "json" }), k = keys()
+      const d = withDefaults({ ...newData(), ...(await s.get("data", { type: "json" }) ?? {}) }), w: any = await s.get("whoop", { type: "json" }), k = keys()
       return json({ ...d, whoop: { on: !!w?.access && !w.bad, lost: !!w?.bad, keys: !!(k.id && k.secret) } })
     }
     if (path === "log" && post) { const l = cleanLog(body); await update(s, "data", newData, d => { d.logs[l.id] = l }); return json({ ok: true }) }
     if (path === "delete" && post) { if (ID.test(body.id)) await update(s, "data", newData, d => { delete d.logs[body.id] }); return json({ ok: true }) }
+    if (path === "check" && post) {
+      if (!DAY.test(body.d) || !ID.test(body.id)) throw new Oops("That couldn't be read.")
+      await update(s, "data", newData, d => { withDefaults(d); const c = d.checks[body.d] ??= {}; if (body.on) c[body.id] = 1; else delete c[body.id] })
+      return json({ ok: true })
+    }
     if (path === "settings" && post) { await update(s, "data", newData, d => setSettings(d, body)); return json({ ok: true }) }
     if (path === "logout" && post) {
       await update(s, "auth", newAuth, d => { delete d.tokens[sha(cookieOf(req))] })
@@ -191,9 +271,10 @@ export default async (req: Request) => {
       return new Response(null, { status: 302, headers: { location: u.href, "cache-control": "no-store" } })
     }
     if (path === "whoop/data" && !post) return json(await pull(s, new URL(req.url).searchParams.has("now")))
+    if (path === "whoop/older" && post) return json(await older(s))
     if (path === "whoop/disconnect" && post) {
       try { const t = await access(s); await fetch(WH + "/developer/v2/user/access", { method: "DELETE", headers: { authorization: "Bearer " + t }, signal: AbortSignal.timeout(7000) }) } catch { /* forget it here either way */ }
-      await s.delete("whoop"); await s.delete("cache"); return json({ ok: true })
+      await s.delete("whoop"); await s.delete("archive"); return json({ ok: true })
     }
     return json({ error: "Not found." }, 404)
   } catch (e) {

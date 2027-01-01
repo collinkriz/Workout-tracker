@@ -1,6 +1,6 @@
 # Workout Tracker
 
-Daily workouts for dumbbells, kettlebells and the Peloton, adjusted to WHOOP recovery and game days.
+Sleep, recovery and daily goals from WHOOP, plus workouts for dumbbells, kettlebells and the Peloton.
 
 - `public/index.html`: the whole app
 - `netlify/functions/api.mts`: passcode, saved workouts, WHOOP sign-in and data
