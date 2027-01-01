@@ -2,7 +2,7 @@ import { getStore } from "@netlify/blobs"
 import type { Config } from "@netlify/functions"
 import { createHash, randomBytes, scryptSync, timingSafeEqual } from "node:crypto"
 
-// Blobs: "auth" (passcode, sign-ins), "data" (workouts, settings), "whoop" (tokens), "archive" (WHOOP history).
+// Blobs: "auth" (passcode, sign-ins), "whoop" (tokens), "archive" (WHOOP history).
 const WH = "https://api.prod.whoop.com"
 const SCOPES = "read:recovery read:cycles read:sleep read:workout offline"
 const store = () => getStore({ name: "workout-tracker", consistency: "strong" })
@@ -13,8 +13,6 @@ const json = (b: unknown, status = 200, headers: Record<string, string> = {}) =>
 const sha = (s: string) => createHash("sha256").update(s).digest("hex")
 const hash = (p: string, salt: string) => scryptSync(p, salt, 32).toString("hex")
 const same = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b))
-const num = (v: unknown, lo: number, hi: number) => { const n = Number(v); return Number.isFinite(n) && n >= lo && n <= hi ? n : null }
-const DAY = /^\d{4}-\d{2}-\d{2}$/, ID = /^[a-z0-9-]{1,40}$/
 
 // Etag-checked write with retry, so two saves at once can't erase each other.
 async function update<T>(s: Store, key: string, make: () => any, fn: (d: any) => T): Promise<T> {
@@ -29,13 +27,6 @@ async function update<T>(s: Store, key: string, make: () => any, fn: (d: any) =>
   throw new Error("could not save " + key)
 }
 const newAuth = () => ({ hash: "", salt: "", tokens: {} as Record<string, number>, fails: [] as number[] })
-// gameDays: 0 is Sunday
-const newData = () => ({ logs: {} as Record<string, any>, settings: { gameDays: [0, 1, 4], goal: 5, len: 15, swaps: {} as Record<string, string>,
-  // sleep and bed are minutes (bed counts from midnight)
-  goals: { sleep: 450, bed: 1350, steps: 8000 }, habits: [] as { id: string, n: string, at: string }[] },
-  checks: {} as Record<string, Record<string, 1>> })
-// Fills in settings added since the data was first saved.
-const withDefaults = (d: any) => { const n = newData(); d.settings = { ...n.settings, ...d.settings, goals: { ...n.settings.goals, ...d.settings?.goals } }; d.checks ??= {}; return d }
 const newWhoop = () => ({ access: "", refresh: "", exp: 0, lock: 0, state: "", stateAt: 0, bad: false })
 
 /* Passcode */
@@ -64,30 +55,6 @@ async function login(s: Store, pass: unknown) {
   if (r === "wait") throw new Oops("Too many wrong tries. Wait 15 minutes, then try again.", 429)
   if (r === "no") throw new Oops("That passcode isn't right.", 401)
   return json({ ok: true }, 200, { "set-cookie": `wt=${token}; Path=/; Max-Age=31536000; HttpOnly; Secure; SameSite=Lax` })
-}
-
-/* Workouts */
-function cleanLog(l: any) {
-  const mins = num(l?.mins, 0, 600)
-  if (!l || !ID.test(l.id) || !DAY.test(l.d) || !ID.test(l.type) || mins === null || !Array.isArray(l.ex) || l.ex.length > 20) throw new Oops("That workout couldn't be read.")
-  return {
-    id: l.id, d: l.d, type: l.type, mins: Math.round(mins), at: num(l.at, 1.7e12, 4e12) ?? Date.now(),
-    ex: l.ex.filter((e: any) => ID.test(e?.id) && Array.isArray(e.sets)).map((e: any) => ({
-      id: e.id, w: num(e.w, 0, 1000) ?? 0, sets: e.sets.slice(0, 20).map((x: unknown) => num(x, 0, 9999)).filter((x: any) => x !== null),
-    })),
-  }
-}
-function setSettings(d: any, v: any) {
-  withDefaults(d)
-  const g = v?.goals
-  if (g) for (const [k, lo, hi] of [["sleep", 240, 720], ["bed", 0, 1439], ["steps", 500, 50000]] as const) { const n = num(g[k], lo, hi); if (n !== null) d.settings.goals[k] = Math.round(n) }
-  if (Array.isArray(v?.habits)) d.settings.habits = v.habits.filter((h: any) => ID.test(h?.id) && DAY.test(h?.at) && String(h?.n ?? "").trim()).slice(0, 12)
-    .map((h: any) => ({ id: h.id, n: String(h.n).trim().slice(0, 40), at: h.at }))
-  if (Array.isArray(v?.gameDays)) d.settings.gameDays = [...new Set(v.gameDays.filter((x: any) => Number.isInteger(x) && x >= 0 && x < 7))]
-  if (Number.isInteger(v?.goal) && v.goal >= 1 && v.goal <= 7) d.settings.goal = v.goal
-  if ([15, 30, 45].includes(v?.len)) d.settings.len = v.len
-  if (v?.swaps && typeof v.swaps === "object") d.settings.swaps = Object.fromEntries(
-    Object.entries(v.swaps).filter(([a, b]) => ID.test(a) && ID.test(String(b))).slice(0, 80))
 }
 
 /* WHOOP */
@@ -247,17 +214,9 @@ export default async (req: Request) => {
       return json({ error: "Sign in first.", fresh: !a?.hash }, 401)
     }
     if (path === "state" && !post) {
-      const d = withDefaults({ ...newData(), ...(await s.get("data", { type: "json" }) ?? {}) }), w: any = await s.get("whoop", { type: "json" }), k = keys()
-      return json({ ...d, whoop: { on: !!w?.access && !w.bad, lost: !!w?.bad, keys: !!(k.id && k.secret) } })
+      const w: any = await s.get("whoop", { type: "json" }), k = keys()
+      return json({ whoop: { on: !!w?.access && !w.bad, lost: !!w?.bad, keys: !!(k.id && k.secret) } })
     }
-    if (path === "log" && post) { const l = cleanLog(body); await update(s, "data", newData, d => { d.logs[l.id] = l }); return json({ ok: true }) }
-    if (path === "delete" && post) { if (ID.test(body.id)) await update(s, "data", newData, d => { delete d.logs[body.id] }); return json({ ok: true }) }
-    if (path === "check" && post) {
-      if (!DAY.test(body.d) || !ID.test(body.id)) throw new Oops("That couldn't be read.")
-      await update(s, "data", newData, d => { withDefaults(d); const c = d.checks[body.d] ??= {}; if (body.on) c[body.id] = 1; else delete c[body.id] })
-      return json({ ok: true })
-    }
-    if (path === "settings" && post) { await update(s, "data", newData, d => setSettings(d, body)); return json({ ok: true }) }
     if (path === "logout" && post) {
       await update(s, "auth", newAuth, d => { delete d.tokens[sha(cookieOf(req))] })
       return json({ ok: true }, 200, { "set-cookie": "wt=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax" })
