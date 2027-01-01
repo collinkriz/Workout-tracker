@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Workout Tracker</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#1F3A34">
+<meta name="apple-mobile-web-app-title" content="Workouts">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+@font-face{font-family:Zilla;src:url(/fonts/zilla-600.woff2) format('woff2');font-weight:600;font-display:swap}
+@font-face{font-family:Zilla;src:url(/fonts/zilla-700.woff2) format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:Public;src:url(/fonts/public-sans.woff2) format('woff2');font-weight:100 900;font-display:swap}
+/* Camp-blanket palette: spruce wool with cream, mustard, red and lake-blue stripes. */
+:root{--spruce:#1F3A34;--cream:#F0EDE0;--mustard:#E2A72E;--red:#B5402F;--lake:#3E6F8E;--moss:#5D7F3C;
+--bg:#E6EAE3;--card:#F8FAF5;--ink:#1B2B27;--mute:#52625C;--line:#C3CCC2;--btn:#1F3A34;--onbtn:#F8FAF5;--err:#A3301F;
+--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root{--bg:#16241F;--card:#20332C;--ink:#EDF0E6;--mute:#A9B8AE;--line:#3B5148;--btn:#E2A72E;--onbtn:#1B2B27;--err:#F0937F}}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font:450 16px/1.45 Public,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p,ul{margin:0;padding:0}h1,h2,h3{font-family:Zilla,Rockwell,serif;line-height:1.12;text-wrap:balance}
+h1{font-size:36px;font-weight:700}h2{font-size:25px;font-weight:700}h3{font-size:20px;font-weight:600}
+button,input{font:inherit;color:inherit}button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--lake);outline-offset:2px}
+.mute{color:var(--mute)}.small{font-size:14px}
+/* Only #scr scrolls; the tab bar is a plain row below it so iPhones can't strand it mid-page. */
+#app{height:100dvh;display:flex;flex-direction:column}
+#scr{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.wrap{max-width:560px;margin:0 auto;padding:22px 20px 32px;display:grid;gap:26px}
+nav{display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:var(--sab)}
+nav button{flex:1;padding:14px 0;font-weight:600;color:var(--mute);border-top:3px solid transparent;margin-top:-1px}
+nav button[aria-current]{color:var(--ink);border-color:var(--mustard)}
+.hero{background:var(--spruce);color:var(--cream)}
+.hero>div{max-width:560px;margin:0 auto;padding:calc(var(--sat) + 26px) 20px 20px}
+.hero p{margin-top:8px;max-width:38ch}
+.woven{display:flex;flex-direction:column;gap:5px}.hero>.woven{max-width:none;padding:0 0 18px}
+.woven i{display:block;height:11px;background:repeating-linear-gradient(90deg,#0002 0 2px,transparent 2px 5px),var(--c)}
+.woven i.no{height:11px;background:repeating-linear-gradient(90deg,#f0ede038 0 7px,transparent 7px 14px) 0 5px/100% 1px no-repeat}
+.woven i.new{animation:weave .9s ease-out}@keyframes weave{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@media(prefers-reduced-motion:reduce){.woven i.new{animation:none}}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 12px}
+.nums b{display:block;font:700 27px/1.1 Zilla,serif;font-variant-numeric:tabular-nums}
+.btn{display:block;width:100%;min-height:52px;padding:13px 18px;border-radius:6px;background:var(--btn);color:var(--onbtn);font-weight:650;font-size:17px;text-align:center;text-decoration:none}
+.btn.alt{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--mute)}
+.btn:disabled{opacity:.55}
+.link{text-decoration:underline;text-underline-offset:3px;padding:10px 0;font-weight:550}
+.seg{display:flex;border:1.5px solid var(--mute);border-radius:6px;overflow:hidden}
+.seg button{flex:1;min-height:46px;font-weight:600}.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--btn);color:var(--onbtn)}
+.plan{list-style:none}.plan li{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+.plan li span:last-child{color:var(--mute);white-space:nowrap}
+.stack{display:grid;gap:14px}.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.ex{background:var(--card);padding:18px 16px 14px;border-left:7px solid var(--c);display:grid;gap:12px}
+.set{display:flex;align-items:center;gap:12px}
+.chk{flex:1;display:flex;align-items:center;gap:12px;min-height:48px;text-align:left;font-weight:550}
+.chk i{width:30px;height:30px;border:2px solid var(--mute);border-radius:5px;display:grid;place-items:center;flex:none}
+.chk[aria-pressed=true] i{background:var(--moss);border-color:var(--moss)}
+.chk[aria-pressed=true] i::after{content:'';width:8px;height:15px;border:solid #fff;border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
+.step{display:flex;align-items:center;flex:none}.step button{flex:none;width:46px;height:46px;font-size:24px;border:1.5px solid var(--line);border-radius:6px}
+.step output,.step input{width:54px;text-align:center;font-weight:650;font-variant-numeric:tabular-nums}
+.step input{width:64px;height:46px;border:0;background:none;font-size:18px}
+.field{width:100%;min-height:52px;padding:12px 14px;border:1.5px solid var(--mute);border-radius:6px;background:var(--card);font-size:18px}
+.note{background:var(--card);border-left:7px solid var(--mustard);padding:13px 16px}
+.err{color:var(--err);font-weight:550}
+.day{display:grid;gap:6px;padding-top:14px;border-top:1px solid var(--line)}
+footer{font-size:13px;color:var(--mute);text-align:center}
+.top{padding-top:calc(var(--sat) + 26px)}
+</style>
+</head>
+<body>
+<div id="app"><main id="scr"></main><nav id="nav" hidden></nav></div>
+<script>
+const VERSION='v1.0',BUILT='__BUILD_TIME__'
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}}
+
+/* Exercises. p: kind (for swaps), r: rep range, u: unit, w: starts with a weight, hint for what the weight means */
+const X={
+goblet:{n:'Goblet squat',p:'squat',r:[8,12],w:'one weight',c:'Hold the weight at your chest. Sit down between your knees, heels flat.'},
+frontsq:{n:'Kettlebell front squat',p:'squat',r:[8,12],w:'one weight',c:'Rack the bell at your shoulder and stay tall. Switch sides halfway.'},
+rlunge:{n:'Reverse lunge',p:'squat',r:[8,12],w:'each hand',per:'each leg',c:'Step back and drop the back knee close to the floor. Push through the front heel.'},
+split:{n:'Split squat',p:'squat',r:[8,12],w:'each hand',per:'each leg',c:'Feet stay put. Go straight down, with most of your weight on the front leg.'},
+calf:{n:'Calf raise',p:'squat',r:[12,20],w:'each hand',c:'Go all the way up, pause, then lower slowly.'},
+rdl:{n:'Romanian deadlift',p:'hinge',r:[8,12],w:'each hand',c:'Soft knees, flat back. Push your hips back until your hamstrings stop you.'},
+slrdl:{n:'Single-leg deadlift',p:'hinge',r:[8,12],w:'one weight',per:'each leg',c:'Hips square. Touch a wall if you need the balance.'},
+kbdl:{n:'Kettlebell deadlift',p:'hinge',r:[10,15],w:'one weight',c:'Bell between your feet, flat back, stand up hard.'},
+bridge:{n:'Glute bridge',p:'hinge',r:[12,15],w:'one weight',c:'Weight on your hips. Squeeze at the top for a full second.'},
+floorpress:{n:'Floor press',p:'push',r:[8,12],w:'each hand',c:'Lie down, let your upper arms touch lightly, then press.'},
+shoulder:{n:'Shoulder press',p:'push',r:[8,12],w:'each hand',c:'Ribs down, squeeze your glutes, press straight up.'},
+squeeze:{n:'Squeeze press',p:'push',r:[10,15],w:'each hand',c:'On the floor, press the dumbbells together the whole way up and down.'},
+kbpress:{n:'One-arm kettlebell press',p:'push',r:[6,10],w:'one weight',per:'each side',c:'Tight fist, straight wrist. Lower it slowly.'},
+pushup:{n:'Push-up',p:'push',r:[8,20],c:'Body in one line. Use a counter or step to make it easier.'},
+row1:{n:'One-arm row',p:'pull',r:[8,12],w:'one weight',per:'each side',c:'Hand on a chair, flat back. Pull your elbow toward your hip.'},
+bentrow:{n:'Bent-over row',p:'pull',r:[8,12],w:'each hand',c:'Hinge forward, flat back. Squeeze your shoulder blades at the top.'},
+pullover:{n:'Floor pullover',p:'pull',r:[10,15],w:'one weight',c:'Arms nearly straight. Reach back only as far as your ribs stay down.'},
+renegade:{n:'Renegade row',p:'pull',r:[6,10],w:'each hand',per:'each side',c:'Plank on the dumbbells, feet wide. Row without twisting.'},
+curl:{n:'Curl',p:'arms',r:[8,12],w:'each hand',c:'Elbows pinned to your sides. Take two seconds on the way down.'},
+hammer:{n:'Hammer curl',p:'arms',r:[8,12],w:'each hand',c:'Thumbs up the whole way, no swinging.'},
+triceps:{n:'Overhead triceps extension',p:'arms',r:[10,15],w:'one weight',c:'Elbows point up and stay there.'},
+lateral:{n:'Lateral raise',p:'arms',r:[12,15],w:'each hand',c:'Light weight. Lead with your elbows and stop at shoulder height.'},
+reardelt:{n:'Rear delt fly',p:'arms',r:[12,15],w:'each hand',c:'Hinge forward and open your arms wide. Go lighter than you think.'},
+plank:{n:'Plank',p:'core',r:[30,60],u:'sec',c:'Squeeze your glutes and pull your elbows toward your toes.'},
+sideplank:{n:'Side plank',p:'core',r:[20,45],u:'sec',per:'each side',c:'Stack your shoulder over your elbow, hips high.'},
+deadbug:{n:'Dead bug',p:'core',r:[8,12],per:'each side',c:'Press your low back into the floor and move slowly.'},
+hollow:{n:'Hollow hold',p:'core',r:[20,40],u:'sec',c:'Low back glued down. Bend your knees to make it easier.'},
+suitcase:{n:'Suitcase carry',p:'core',r:[30,45],u:'sec',w:'one weight',per:'each side',c:'Heavy weight in one hand. Walk tall and don\'t lean.'},
+swing:{n:'Kettlebell swing',p:'power',r:[15,20],w:'one weight',c:'Snap your hips. Your arms are just ropes.'},
+skater:{n:'Skater jump',p:'power',r:[8,12],per:'each side',c:'Jump side to side and stick each landing softly.'},
+climber:{n:'Mountain climber',p:'power',r:[30,45],u:'sec',c:'Hands under your shoulders, hips low, quick feet.'},
+bike:{n:'Peloton intervals',p:'bike',u:'min',one:1,c:'After an easy minute, go 40 seconds hard, 20 easy. Spin down for the last minute.'},
+easybike:{n:'Easy Peloton ride',p:'bike',u:'min',one:1,c:'Easy enough to hold a conversation the whole time.'},
+catcow:{n:'Cat-cow',p:'loose',r:[60,60],u:'sec',one:1,c:'On hands and knees, slowly round and arch your back.'},
+hips:{n:'90/90 hip switch',p:'loose',r:[60,60],u:'sec',one:1,c:'Sit with both knees bent and rotate side to side.'},
+reach:{n:'Lunge and reach',p:'loose',r:[60,60],u:'sec',one:1,c:'Long lunge, elbow to the floor, then reach up. Swap sides.'},
+hamst:{n:'Hamstring stretch',p:'loose',r:[60,60],u:'sec',one:1,c:'One heel out in front, hinge at the hips. Swap halfway.'}}
+const S={
+legs:{n:'Legs',c:'--red',legs:1,x:['goblet','plank','rlunge','skater','split','deadbug','bridge','calf']},
+push:{n:'Chest and shoulders',c:'--mustard',x:['floorpress','shoulder','pushup','triceps','lateral','deadbug','squeeze','climber']},
+pull:{n:'Back and biceps',c:'--lake',x:['row1','curl','bentrow','reardelt','pullover','hammer','renegade','hollow']},
+hinge:{n:'Hamstrings and back',c:'--moss',legs:1,x:['rdl','row1','bridge','sideplank','swing','bentrow','slrdl','suitcase']},
+engine:{n:'Conditioning',c:'--cream',hard:1,x:['bike','swing','climber','pushup','plank']},
+easy:{n:'Easy day',c:'--mute',x:['easybike','catcow','hips','reach','hamst','deadbug']}}
+const ROT=['legs','push','hinge','pull','engine'],STRIPES=['--red','--mustard','--cream','--lake','--moss','--mustard','--red']
+const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']
+
+/* Days are the phone's local days */
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')
+const today=()=>iso(new Date()),dow=(n=0)=>(new Date().getDay()+n)%7
+const monday=()=>{const d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7);return iso(d)}
+const nice=s=>{const d=new Date(s+'T12:00');return s===today()?'Today':d.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})}
+
+let D=null,W=null,Wmsg='',tab='today',pick=null,cur=ls.get('wt_cur',null),flash='',fresh=false,justDid=false,picking=false
+let queue=ls.get('wt_queue',[])
+
+async function api(path,body){
+  const r=await fetch('/api/'+path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{})
+  const j=await r.json().catch(()=>({error:'The server sent something unexpected. Try again.'}))
+  if(!r.ok)throw Object.assign(new Error(j.error),{status:r.status,fresh:j.fresh})
+  return j}
+
+// Saves wait on the phone until the server has them.
+let sending=null
+function send(path,body){queue.push([path,body]);ls.set('wt_queue',queue);return flush()}
+function flush(){if(!queue.length)return Promise.resolve();return sending??=(async()=>{
+  try{while(queue.length){
+    try{await api(...queue[0])}catch(e){if(e.status!==400)throw e}
+    queue.shift();ls.set('wt_queue',queue)}}
+  catch(e){if(e.status===401){D=null;render()}}
+  finally{sending=null}})()}
+function replay(){for(const [p,b] of queue){if(p==='log')D.logs[b.id]=b;if(p==='delete')delete D.logs[b.id];if(p==='settings')Object.assign(D.settings,b)}}
+
+const logs=()=>Object.values(D.logs).sort((a,b)=>b.at-a.at)
+const weekDone=()=>{const m=monday();return new Set(logs().filter(l=>l.d>=m&&l.d<=today()).map(l=>l.d)).size}
+const level=()=>W?.recovery==null?null:W.recovery>=67?'green':W.recovery>=34?'yellow':'red'
+const game=n=>D.settings.gameDays.includes(dow(n))
+
+function choose(){
+  if(pick)return pick
+  if(level()==='red')return 'easy'
+  const last=t=>logs().find(l=>l.type===t)?.at??0
+  const ok=ROT.filter(t=>!(S[t].legs&&(game(0)||game(1)))&&!(S[t].hard&&game(0)))
+  return ok.sort((a,b)=>last(a)-last(b)||ROT.indexOf(a)-ROT.indexOf(b))[0]}
+function why(t){
+  if(pick)return 'Your pick.'
+  if(t==='easy')return "You're run down, so this one helps you recover and still counts."
+  if(game(0))return 'Game day, so your legs are off the hook.'
+  if(game(1))return 'Game tomorrow, so nothing that leaves your legs sore.'
+  return logs().some(l=>l.type===t)?'It\'s been the longest since you did this one.':'You haven\'t done this one yet.'}
+function lastSet(id){for(const l of logs()){const e=l.ex.find(e=>e.id===id&&e.sets.length);if(e)return e}return null}
+function plan(t,len){
+  const used=new Set(),list=S[t].x.slice(0,t==='engine'?{15:3,30:4,45:5}[len]:t==='easy'?{15:5,30:6,45:6}[len]:{15:4,30:6,45:8}[len])
+  return list.map(id=>{
+    const s=D.settings.swaps[t+'-'+id];if(s&&X[s]&&!used.has(s)&&!list.includes(s))return[id,s];return[id,id]
+  }).map(([slot,id])=>{
+    used.add(id);const x=X[id],n=x.one||t==='easy'?1:len===15||t==='engine'&&len===30?3:4
+    const mins=x.p==='bike'?(t==='easy'?{15:10,30:22,45:36}:{15:8,30:15,45:25})[len]:0
+    const was=lastSet(id);let w=was?.w??0,up=false,reps=mins||x.r[0]
+    if(was&&!mins){
+      const full=was.sets.length>=3&&was.sets.every(r=>r>=x.r[1])
+      if(full&&x.w&&w&&level()!=='yellow'&&level()!=='red'){w+=5;up=true}
+      else reps=Math.min(x.r[1],Math.max(x.r[0],Math.min(...was.sets)+(full||level()==='yellow'?0:x.u==='sec'?5:1)))}
+    return{slot,id,w,up,sets:Array.from({length:n},()=>({r:reps,ok:false}))}})}
+const unit=(x,n)=>x.u==='sec'?n+' sec':x.u==='min'?n+' min':n+' reps'
+const stripes=()=>{const n=weekDone(),g=Math.max(D.settings.goal,n);return`<div class="woven" role="img" aria-label="${n} of ${D.settings.goal} workouts done this week">${Array.from({length:g},(_,i)=>i<n?`<i class="${justDid&&i===n-1?'new':''}" style="--c:var(${STRIPES[i%7]})"></i>`:'<i class="no"></i>').join('')}</div>`}
+const foot=()=>`<footer>Workout Tracker ${VERSION}<br>Last updated ${esc(BUILT.startsWith('__')?'locally':BUILT)}</footer>`
+
+function vLogin(){return`<div class="hero"><div><h1>${fresh?'Set your passcode':'Workout Tracker'}</h1><p>${fresh?'You\'ll use it to get in on any device. Pick something with at least 6 characters.':'Enter your passcode.'}</p></div><div class="woven">${STRIPES.slice(0,5).map(c=>`<i style="--c:var(${c})"></i>`).join('')}</div></div>
+<div class="wrap"><form class="stack" id="login"><label class="stack" style="gap:6px"><b>Passcode</b><input class="field" name="pass" type="password" autocomplete="${fresh?'new':'current'}-password" required minlength="6"></label><p class="err" role="alert" id="lerr"></p><button class="btn">${fresh?'Set passcode':'Sign in'}</button></form>${foot()}</div>`}
+
+function vToday(){
+  const l=level(),n=weekDone(),g=D.settings.goal,left=g-n,did=logs().some(x=>x.d===today())
+  const head=did?'Done for today':l==='green'?'Push it today':l==='yellow'?'Keep it steady':l==='red'?'Take it easy':'Ready when you are'
+  const sub=(did?'':l==='green'?'You\'re well recovered. Go up in weight where it\'s suggested. ':l==='yellow'?'You\'re partly recovered. Stick with last time\'s weights and stop a couple of reps early. ':l==='red'?'Your body is asking for a light day. ':'')+(left>0?`${n} of ${g} workouts this week.`:`All ${g} workouts done this week.`)
+  const f=(v,u,t)=>v==null?'':`<div><b>${v}</b><span class="small mute">${t}</span></div>`
+  const h=W?.sleepMs==null?null:Math.floor(W.sleepMs/36e5)+':'+String(Math.floor(W.sleepMs/6e4)%60).padStart(2,'0')
+  const nums=W?[f(W.recovery==null?null:Math.round(W.recovery)+'%',0,'Recovery'),f(h,0,'Hours asleep'),f(W.strain?.toFixed(1),0,'Strain so far'),f(W.hrv==null?null:Math.round(W.hrv),0,'HRV (ms)'),f(W.rhr,0,'Resting heart rate'),f(W.steps?.toLocaleString(),0,'Steps')].join(''):''
+  const t=choose(),p=plan(t,D.settings.len)
+  return`<div class="hero"><div><h1>${head}</h1><p>${sub}</p></div>${stripes()}</div><div class="wrap">
+${flash?`<p class="note" role="status">${esc(flash)}</p>`:''}
+${cur?`<section class="stack"><h2>${S[cur.type].n} is in progress</h2><button class="btn" data-a="resume">Back to workout</button></section>`:`<section class="stack">
+<div><h2>${did?'Want another? ':''}${S[t].n}</h2><p class="mute">${why(t)}</p></div>
+<div class="seg" role="group" aria-label="Workout length">${[15,30,45].map(m=>`<button data-a="len" data-v="${m}" aria-pressed="${D.settings.len===m}">${m} min</button>`).join('')}</div>
+<ul class="plan">${p.map(e=>`<li><span>${X[e.id].n}</span><span>${e.sets.length>1?e.sets.length+' × ':''}${unit(X[e.id],e.sets[0].r)}${e.w?', '+e.w+' lb':''}</span></li>`).join('')}</ul>
+<button class="btn" data-a="start" data-v="${t}">Start workout</button>
+${picking?`<div class="stack" style="gap:8px">${Object.keys(S).map(k=>`<button class="btn alt" data-a="pick" data-v="${k}">${S[k].n}</button>`).join('')}</div>`:'<button class="link" data-a="picking">Choose a different workout</button>'}</section>`}
+<section class="stack"><div class="row"><h3>WHOOP today</h3>${D.whoop.on?'<button class="link small" data-a="refresh">Refresh</button>':''}</div>
+${D.whoop.on?(Wmsg?`<p class="mute">${esc(Wmsg)}</p>`:'')+(W?`<div class="nums">${nums}</div>${W.recovery==null&&!W.missing.includes('recovery')?'<p class="small mute">Today\'s recovery isn\'t in yet. Open the WHOOP app to sync your strap.</p>':''}${W.missing.length?`<p class="small mute">WHOOP didn't send your ${esc(W.missing.join(', '))}. If that keeps happening, check those permissions in the WHOOP developer dashboard.</p>`:''}`:Wmsg?'':'<p class="mute">Getting your numbers…</p>'):connectBox()}</section>${foot()}</div>`}
+const connectBox=()=>D.whoop.keys?`<p class="mute">${D.whoop.lost?'WHOOP signed you out. Connect again to get your recovery back.':'Connect WHOOP so workouts can follow your recovery.'}</p><a class="btn alt" href="/api/whoop/connect">Connect WHOOP</a>`:'<p class="mute">The WHOOP keys aren\'t reaching the app. Check WHOOP_CLIENT_ID and WHOOP_CLIENT_SECRET in Netlify, then redeploy.</p>'
+
+function vWork(){
+  const done=cur.ex.reduce((a,e)=>a+e.sets.filter(s=>s.ok).length,0),all=cur.ex.reduce((a,e)=>a+e.sets.length,0)
+  return`<div class="wrap top"><div class="row"><div><h2>${S[cur.type].n}</h2><p class="mute"><span id="clock"></span>, ${done} of ${all} sets done</p></div><button class="link" data-a="back">Close</button></div>
+<p class="mute">${cur.type==='easy'||cur.type==='engine'?'Go in order.':'Do them in pairs: one set of the first, one of the second, rest about 30 seconds, repeat.'}</p>
+${cur.ex.map((e,i)=>{const x=X[e.id];return`<section class="ex" style="--c:var(${S[cur.type].c==='--cream'?'--spruce':S[cur.type].c})"><div><div class="row"><h3>${x.n}</h3>${e.sets.some(s=>s.ok)||Object.values(X).filter(y=>y.p===x.p).length<2||x.p==='bike'?'':`<button class="link small" style="padding:6px 0" data-a="swap" data-i="${i}">Swap</button>`}</div><p class="small mute">${x.c}</p></div>
+${x.w?`<div class="row"><span>${e.up?'Up 5 lb from last time':e.w?'Weight':'Pick a weight you could lift 2 more times'}<span class="small mute"> (lb, ${x.w})</span></span><div class="step"><button data-a="w" data-i="${i}" data-v="-5" aria-label="Less weight">−</button><input inputmode="decimal" value="${e.w||''}" placeholder="0" data-w="${i}" aria-label="${x.n} weight in pounds"><button data-a="w" data-i="${i}" data-v="5" aria-label="More weight">+</button></div></div>`:''}
+<div>${e.sets.map((s,j)=>`<div class="set"><button class="chk" data-a="ok" data-i="${i}" data-j="${j}" aria-pressed="${s.ok}"><i></i>${x.one?'Done':'Set '+(j+1)}</button><div class="step"><button data-a="r" data-i="${i}" data-j="${j}" data-v="-1" aria-label="Fewer">−</button><output style="width:72px">${unit(x,s.r)}</output><button data-a="r" data-i="${i}" data-j="${j}" data-v="1" aria-label="More">+</button></div></div>`).join('')}</div>${x.per?`<p class="small mute">Counts are for ${x.per}.</p>`:''}</section>`}).join('')}
+<button class="btn" data-a="finish" ${done?'':'disabled'}>${done===all?'Finish workout':'Finish early'}</button><button class="link" data-a="discard">Throw out this workout</button></div>`}
+
+function vHist(){
+  const by={};for(const l of logs())(by[l.d]??=[]).push({l,at:l.at})
+  for(const w of W?.workouts??[])(by[iso(new Date(w.start))]??=[]).push({w,at:+new Date(w.start)})
+  const ds=Object.keys(by).sort().reverse(),lift={}
+  for(const l of logs().reverse())for(const e of l.ex)if(e.w&&e.sets.length)(lift[e.id]??=[]).push(e.w)
+  const lifts=Object.entries(lift).filter(([id,a])=>X[id]&&a.length>1)
+  const cap=s=>{s=s.replace(/[-_]/g,' ');return s[0].toUpperCase()+s.slice(1)}
+  return`<div class="wrap top"><h1>History</h1>
+${lifts.length?`<section class="stack"><h3>Your lifts, first to latest</h3><ul class="plan">${lifts.map(([id,a])=>`<li><span>${X[id].n}</span><span>${a[0]} to ${a.at(-1)} lb</span></li>`).join('')}</ul></section>`:''}
+${ds.length?ds.map(d=>`<section class="day"><h3>${nice(d)}</h3>${by[d].sort((a,b)=>a.at-b.at).map(({l,w})=>l?`<details><summary><b>${esc(S[l.type]?.n??'Workout')}</b>, ${l.mins} min</summary><div style="padding:8px 0 4px 16px">${l.ex.map(e=>`<p class="small">${esc(X[e.id]?.n??e.id)}: ${e.sets.join(', ')}${{sec:' sec',min:' min'}[X[e.id]?.u]??' reps'}${e.w?' at '+e.w+' lb':''}</p>`).join('')}<button class="link small err" data-a="del" data-v="${esc(l.id)}">Delete workout</button></div></details>`:`<p>${esc(cap(w.sport))}, ${Math.round((new Date(w.end)-new Date(w.start))/6e4)} min <span class="mute small">from WHOOP${w.strain==null?'':', strain '+w.strain.toFixed(1)}</span></p>`).join('')}</section>`).join(''):'<p class="mute">Finish a workout and it shows up here, along with the games and rides WHOOP picks up.</p>'}${foot()}</div>`}
+
+function vSet(){return`<div class="wrap top"><h1>Settings</h1>
+<section class="stack"><div><h3>Game days</h3><p class="mute">No leg workouts on these days or the day before.</p></div><div class="seg">${DAYS.map((d,i)=>`<button data-a="gd" data-v="${i}" aria-pressed="${D.settings.gameDays.includes(i)}" aria-label="${d}">${d.slice(0,2)}</button>`).join('')}</div></section>
+<section class="row"><h3>Workouts per week</h3><div class="step"><button data-a="goal" data-v="-1" aria-label="Fewer">−</button><output>${D.settings.goal}</output><button data-a="goal" data-v="1" aria-label="More">+</button></div></section>
+<section class="stack"><h3>WHOOP</h3>${D.whoop.on?'<p class="mute">Connected.</p><button class="btn alt" data-a="unwhoop">Disconnect WHOOP</button>':connectBox()}</section>
+<button class="btn alt" data-a="logout">Sign out</button>${foot()}</div>`}
+
+function render(top){
+  const s=$('#scr'),y=s.scrollTop,work=D&&cur&&tab==='work'
+  s.innerHTML=!D?vLogin():work?vWork():tab==='history'?vHist():tab==='settings'?vSet():vToday()
+  $('#nav').hidden=!D||work
+  $('#nav').innerHTML=[['today','Today'],['history','History'],['settings','Settings']].map(([k,n])=>`<button data-a="tab" data-v="${k}" ${tab===k?'aria-current="page"':''}>${n}</button>`).join('')
+  s.scrollTop=top?0:y;clock()}
+function clock(){const c=$('#clock');if(c&&cur)c.textContent=Math.max(0,Math.floor((Date.now()-cur.start)/6e4))+' min in'}
+setInterval(clock,5000)
+const keep=()=>ls.set('wt_cur',cur)
+const setting=o=>{Object.assign(D.settings,o);send('settings',o);render()}
+
+const A={
+tab(v){tab=v;flash='';justDid=false;picking=false;render(1)},
+len(v){setting({len:+v})},
+picking(){picking=true;render()},
+pick(v){pick=v;picking=false;render(1)},
+start(v){cur={id:'w'+Date.now().toString(36),type:v,start:Date.now(),ex:plan(v,D.settings.len)};keep();flash='';tab='work';render(1)},
+resume(){tab='work';render(1)},back(){tab='today';render(1)},
+ok(v,b){const e=cur.ex[b.i],s=e.sets[b.j];s.ok=!s.ok;keep();render()},
+r(v,b){const e=cur.ex[b.i],s=e.sets[b.j],k=X[e.id].u==='sec'?5:1,n=Math.max(1,s.r+v*k);for(let j=+b.j;j<e.sets.length;j++)if(j==b.j||!e.sets[j].ok)e.sets[j].r=n;keep();render()},
+w(v,b){const e=cur.ex[b.i];e.w=Math.min(1000,Math.max(0,e.w+ +v));e.up=false;keep();render()},
+swap(v,b){
+  const e=cur.ex[b.i],p=X[e.id].p,all=Object.keys(X).filter(k=>X[k].p===p),used=cur.ex.map(x=>x.id),at=all.indexOf(e.id)
+  const next=[...all.slice(at+1),...all.slice(0,at)].find(k=>!used.includes(k))
+  if(!next){alert('Every other exercise like this is already in today\'s workout.');return}
+  const was=lastSet(next),n=e.sets.length;cur.ex[b.i]={slot:e.slot,id:next,w:was?.w??0,up:false,sets:Array.from({length:n},()=>({r:was?Math.min(X[next].r[1],Math.max(X[next].r[0],Math.min(...was.sets))):X[next].r[0],ok:false}))}
+  const sw={...D.settings.swaps},key=cur.type+'-'+e.slot;if(next===e.slot)delete sw[key];else sw[key]=next
+  D.settings.swaps=sw;send('settings',{swaps:sw});keep();render()},
+finish(){
+  const d=new Date(cur.start),l={id:cur.id,d:iso(d),type:cur.type,at:Date.now(),mins:Math.min(600,Math.max(1,Math.round((Date.now()-cur.start)/6e4))),
+    ex:cur.ex.map(e=>({id:e.id,w:X[e.id].w?e.w:0,sets:e.sets.filter(s=>s.ok).map(s=>s.r)})).filter(e=>e.sets.length)}
+  const before=weekDone();D.logs[l.id]=l;cur=null;ls.del('wt_cur');pick=null;tab='today';justDid=weekDone()>before
+  flash=`${S[l.type].n} saved.`;render(1)
+  send('log',l).then(()=>{if(queue.length&&D){flash='Saved on this phone. It\'ll sync when you\'re back online.';render()}})},
+discard(){if(confirm('Throw out this workout? Nothing from it will be saved.')){cur=null;ls.del('wt_cur');tab='today';render(1)}},
+del(v){if(confirm('Delete this workout? This can\'t be undone.')){delete D.logs[v];send('delete',{id:v});render()}},
+gd(v){const g=D.settings.gameDays;setting({gameDays:g.includes(+v)?g.filter(x=>x!=v):[...g,+v]})},
+goal(v){setting({goal:Math.min(7,Math.max(1,D.settings.goal+ +v))})},
+refresh(){whoop(true)},
+async unwhoop(){if(!confirm('Disconnect WHOOP? Your saved workouts stay.'))return;try{await api('whoop/disconnect',{});D.whoop.on=false;W=null;render()}catch(e){alert(e.message)}},
+async logout(){if(queue.length&&!confirm('Some changes haven\'t synced yet. They\'ll stay on this phone until you sign back in. Sign out?'))return;try{await api('logout',{});D=null;W=null;fresh=false;tab='today';render(1)}catch(e){alert(e.message)}}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b.dataset.v,b.dataset)})
+document.addEventListener('change',e=>{const i=e.target.dataset?.w;if(i!=null&&cur){const n=parseFloat(e.target.value);cur.ex[i].w=n>0&&n<=1000?n:0;cur.ex[i].up=false;keep();e.target.value=cur.ex[i].w||''}})
+document.addEventListener('submit',async e=>{e.preventDefault();const b=e.target.querySelector('button');b.disabled=true
+  try{await api('login',{pass:e.target.pass.value});await load()}catch(x){b.disabled=false;$('#lerr').textContent=x.status?x.message:'Can\'t reach the server. Check your connection.'}})
+
+async function whoop(now){
+  if(!D?.whoop.on)return
+  if(now){Wmsg='Refreshing…';render()}
+  try{W=await api('whoop/data'+(now?'?now':''));Wmsg=''}
+  catch(e){if(e.status===409){D.whoop.on=false;D.whoop.lost=true;W=null;Wmsg=''}else Wmsg='WHOOP isn\'t answering right now. Try Refresh in a minute.'}
+  // Don't redraw mid-workout: it could interrupt typing a weight.
+  if(D&&tab!=='work')render()}
+async function load(){
+  try{D=await api('state');D.settings.swaps??={};replay();ls.set('wt_data',D);flush()}
+  catch(e){if(e.status===401){D=null;fresh=!!e.fresh}else{D=ls.get('wt_data',null);if(D){replay();flash='You\'re offline. Workouts save on this phone and sync later.'}else{$('#scr').innerHTML='<div class="wrap top"><h1>Can\'t load</h1><p>Check your connection, then reopen the app.</p></div>';return}}}
+  render(1);whoop()}
+const back=new URLSearchParams(location.search).get('whoop')
+if(back){history.replaceState(0,'','/');flash={connected:'WHOOP is connected.',denied:'WHOOP wasn\'t connected. Try again when you\'re ready.',expired:'That WHOOP sign-in timed out. Tap Connect WHOOP to try again.',
+  scope:'WHOOP refused the permissions. In its developer dashboard, turn on recovery, cycles, sleep and workout for your app.',keys:'WHOOP didn\'t accept the keys. Re-copy the Client ID and Secret into Netlify, then redeploy.',
+  nokeys:'The WHOOP keys aren\'t in Netlify yet.',failed:'WHOOP sign-in didn\'t finish. Try again in a minute.'}[back]??''}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&D){flush();if(tab!=='work')render();whoop()}})
+addEventListener('online',()=>flush())
+load()
+</script>
+</body>
+</html>
