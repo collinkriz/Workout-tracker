@@ -76,7 +76,7 @@ footer{font-size:13px;color:var(--mute);text-align:center}
 <body>
 <div id="app"><main id="scr"></main><nav id="nav" hidden></nav></div>
 <script>
-const VERSION='v4.1',BUILT='__BUILD_TIME__'
+const VERSION='v4.2',BUILT='__BUILD_TIME__'
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}}
 /* This app never asks for input. Everything on screen is worked out from WHOOP. */
@@ -119,25 +119,26 @@ const wd=(d,l='short')=>new Date(d+'T12:00').toLocaleDateString('en-US',{weekday
 function vLogin(){return`<div class="wrap" style="padding-top:calc(var(--sat) + 72px)"><div><h1>${fresh?'Set your passcode':'Health Readout'}</h1><p class="mute" style="margin-top:8px">${fresh?'You\'ll use it to get in on any device. Pick something with at least 6 characters.':'Enter your passcode.'}</p></div><form class="stack" id="login"><label class="stack" style="gap:6px"><b>Passcode</b><input class="field" name="pass" type="password" autocomplete="${fresh?'new':'current'}-password" required minlength="6"></label><p class="err" role="alert" id="lerr"></p><button class="btn">${fresh?'Set passcode':'Sign in'}</button></form>${foot()}</div>`}
 
 
+/* Yellow covers everything from a bit off to clearly off. Red is saved for readings that are actually bad. */
 /* The numbers the app follows. f reads a day, s formats, dir is which way is good (0 = neither), min is the smallest change worth calling a change,
    c words a change, tone grades a value. Everything colored on screen goes through tone() or change(). */
 const R=Math.round,mn=v=>R(v)+' min',grade=(a,b)=>a?'good':b?'ok':'low'
 const M={
 recovery:{n:'Recovery',f:x=>x.recovery,s:v=>R(v)+'%',dir:1,min:2,c:v=>R(v)+' points',bar:1,max:100,ticks:[0,34,67,100],tone:v=>grade(v>=67,v>=34),
   note:()=>'WHOOP\'s score for how ready your body is.',key:()=>['67% and up','34 to 66%','Under 34%']},
-sleep:{n:'Sleep',f:x=>x.sleepMs==null?null:x.sleepMs/6e4,s:v=>hm(v*6e4),dir:1,min:8,c:mn,bar:1,unit:120,tick:v=>v/60+'h',tone:(v,k)=>{const n=k?needOf(k):null;if(n)return grade(v>=n*.85,v>=n*.7);const u=usual('sleep');return u==null?'flat':grade(v>=u*.95,v>=u*.8)},
-  note:()=>'Time actually asleep, graded against how much WHOOP says you needed that night.',key:()=>['85% of need or more','70 to 84%','Under 70%']},
-need:{n:'Sleep need met',f:x=>x.need&&x.sleepMs!=null?Math.min(100,x.sleepMs/x.need*100):null,s:v=>R(v)+'%',dir:1,min:3,c:v=>R(v)+' points',bar:1,max:100,ticks:[0,50,85,100],tone:v=>grade(v>=85,v>=70),
-  note:()=>'WHOOP works out how much sleep you need each night. This is how much of it you got.',key:()=>['85% and up','70 to 84%','Under 70%']},
-bed:{n:'Fell asleep',f:x=>x.bed==null?null:noon(x.bed),s:v=>clockOf(R(v)+720),dir:-1,min:8,c:(v,d)=>mn(v)+(d<0?' earlier':' later'),own:1,flip:1,unit:60,tick:v=>clockOf(v+720).replace(':00',''),tone:v=>{const u=usual('bed');return u==null?'flat':grade(v<=u+15,v<=u+60)},
-  note:()=>'Later times sit lower on the chart.',key:()=>{const u=usual('bed');return u==null?null:[`By ${clockOf(R(u)+735)}`,'Up to 45 min later','Later than that']}},
-hrv:{n:'HRV',f:x=>x.hrv,s:v=>R(v)+' ms',dir:1,min:2,c:v=>R(v)+' ms',tone:v=>{const u=usual('hrv');return u==null?'flat':grade(v>=u*.97,v>=u*.85)},
-  note:()=>'Heart rate variability. Higher than your own normal usually means better rested.',key:()=>{const u=usual('hrv');return u==null?null:[`${Math.ceil(u*.97)} and up`,`${Math.ceil(u*.85)} to ${Math.ceil(u*.97)-1}`,`Under ${Math.ceil(u*.85)}`]}},
-rhr:{n:'Resting heart rate',f:x=>x.rhr,s:v=>R(v)+' bpm',dir:-1,min:1,c:v=>R(v)+' bpm',tone:v=>{const u=usual('rhr');return u==null?'flat':grade(v<=u+1,v<=u+4)},
-  note:()=>'Lower than your own normal is a good sign.',key:()=>{const u=usual('rhr');return u==null?null:[`${Math.floor(u+1)} or lower`,`Up to ${Math.floor(u+4)}`,`Above ${Math.floor(u+4)}`]}},
-deep:{n:'Deep and REM sleep',f:x=>x.deep==null?null:(x.deep+x.rem)/6e4,s:v=>hm(v*6e4),dir:1,min:6,c:mn,bar:1,unit:60,tick:v=>v/60+'h',tone:v=>{const u=usual('deep');return u==null?'flat':grade(v>=u*.95,v>=u*.75)},
+sleep:{n:'Sleep',f:x=>x.sleepMs==null?null:x.sleepMs/6e4,s:v=>hm(v*6e4),dir:1,min:8,c:mn,bar:1,unit:120,tick:v=>v/60+'h',tone:(v,k)=>{const n=k?needOf(k):null;if(n)return grade(v>=n*.85,v>=n*.6);const u=usual('sleep');return u==null?'flat':grade(v>=u*.95,v>=u*.7)},
+  note:()=>'Time actually asleep, graded against how much WHOOP says you needed that night.',key:()=>['85% of need or more','60 to 84%','Under 60%']},
+need:{n:'Sleep need met',f:x=>x.need&&x.sleepMs!=null?Math.min(100,x.sleepMs/x.need*100):null,s:v=>R(v)+'%',dir:1,min:3,c:v=>R(v)+' points',bar:1,max:100,ticks:[0,60,85,100],tone:v=>grade(v>=85,v>=60),
+  note:()=>'WHOOP works out how much sleep you need each night. This is how much of it you got.',key:()=>['85% and up','60 to 84%','Under 60%']},
+bed:{n:'Fell asleep',f:x=>x.bed==null?null:noon(x.bed),s:v=>clockOf(R(v)+720),dir:-1,min:8,c:(v,d)=>mn(v)+(d<0?' earlier':' later'),own:1,flip:1,unit:60,tick:v=>clockOf(v+720).replace(':00',''),tone:v=>{const u=usual('bed');return u==null?'flat':grade(v<=u+15,v<=u+90)},
+  note:()=>'Later times sit lower on the chart.',key:()=>{const u=usual('bed');return u==null?null:[`By ${clockOf(R(u)+735)}`,'Up to 75 min later','Later than that']}},
+hrv:{n:'HRV',f:x=>x.hrv,s:v=>R(v)+' ms',dir:1,min:2,c:v=>R(v)+' ms',tone:v=>{const u=usual('hrv');return u==null?'flat':grade(v>=u*.95,v>=u*.75)},
+  note:()=>'Heart rate variability. Higher than your own normal usually means better rested.',key:()=>{const u=usual('hrv');return u==null?null:[`${Math.ceil(u*.95)} and up`,`${Math.ceil(u*.75)} to ${Math.ceil(u*.95)-1}`,`Under ${Math.ceil(u*.75)}`]}},
+rhr:{n:'Resting heart rate',f:x=>x.rhr,s:v=>R(v)+' bpm',dir:-1,min:1,c:v=>R(v)+' bpm',tone:v=>{const u=usual('rhr');return u==null?'flat':grade(v<=u+1,v<=u+7)},
+  note:()=>'Lower than your own normal is a good sign.',key:()=>{const u=usual('rhr');return u==null?null:[`${Math.floor(u+1)} or lower`,`Up to ${Math.floor(u+7)}`,`Above ${Math.floor(u+7)}`]}},
+deep:{n:'Deep and REM sleep',f:x=>x.deep==null?null:(x.deep+x.rem)/6e4,s:v=>hm(v*6e4),dir:1,min:6,c:mn,bar:1,unit:60,tick:v=>v/60+'h',tone:v=>{const u=usual('deep');return u==null?'flat':grade(v>=u*.95,v>=u*.6)},
   note:()=>'The most restorative parts of the night.',key:()=>{const u=usual('deep');return u==null?null:['Your normal or better','A bit under','Well under']}},
-steps:{n:'Steps',f:x=>x.steps,s:v=>(v<1000?R(v):R(v/100)*100).toLocaleString(),dir:1,min:300,c:v=>(R(v/100)*100).toLocaleString(),bar:1,part:1,unit:4000,tick:v=>v/1000+'k',tone:v=>{const u=usual('steps');return u==null?'flat':grade(v>=u*.95,v>=u*.65)},
+steps:{n:'Steps',f:x=>x.steps,s:v=>(v<1000?R(v):R(v/100)*100).toLocaleString(),dir:1,min:300,c:v=>(R(v/100)*100).toLocaleString(),bar:1,part:1,unit:4000,tick:v=>v/1000+'k',tone:v=>{const u=usual('steps');return u==null?'flat':grade(v>=u*.95,v>=u*.4)},
   note:()=>'WHOOP only started sharing steps in September.',key:()=>{const u=usual('steps');return u==null?null:['Your normal or better','A bit under','Well under']}},
 strain:{n:'Strain',f:x=>x.strain,s:v=>v.toFixed(1),dir:0,min:.5,c:v=>v.toFixed(1),bar:1,part:1,max:21,ticks:[0,7,14,21],tone:()=>'flat',
   note:()=>'How hard your heart worked, from 0 to 21. More isn\'t better or worse, so it has no grade.',key:()=>null}}
@@ -160,8 +161,8 @@ function change(m){
   const now=mean(m,a,T),b=range?shift(a,-len):Object.keys(W.days).sort()[0]??a,was=b<a?mean(m,b,shift(a,-1)):{v:null,n:0}
   const need=range?len*.5:30
   if(now.v==null||now.n<Math.min(need,len*.5)||was.v==null||was.n<need)return null
-  const d=now.v-was.v,x=M[m],steady=Math.abs(d)<x.min,tone=steady||!x.dir?'flat':d*x.dir>0?'good':'low'
-  return{tone,d,steady,text:steady?'Steady':x.own?x.c(Math.abs(d),d):(d>0?'Up ':'Down ')+x.c(Math.abs(d),d),word:steady?'':!x.dir?'':tone==='good'?'better':'worse',was:was.v}}
+  const d=now.v-was.v,x=M[m],steady=Math.abs(d)<x.min,tone=steady||!x.dir?'flat':d*x.dir>0?'good':Math.abs(d)>=x.min*4?'low':'ok'
+  return{tone,d,steady,text:steady?'Steady':x.own?x.c(Math.abs(d),d):(d>0?'Up ':'Down ')+x.c(Math.abs(d),d),word:steady?'':!x.dir?'':({good:'better',ok:'a bit worse',low:'worse'})[tone],was:was.v}}
 const before=()=>({7:'the 7 days before',30:'the 30 days before',180:'the 6 months before'})[range]
 const arrow=c=>c.steady?'':`<svg viewBox="0 0 10 10" style="display:inline-block;width:10px;height:10px;margin-right:5px" aria-hidden="true"><path d="${(c.d>0)?'M5 1l4.5 8h-9z':'M5 9L.5 1h9z'}" fill="currentColor"/></svg>`
 const chg=(m,c)=>c?`<span class="chg ${c.tone}">${arrow(c)}${c.text}${c.word?', '+c.word:''}</span>`:'<span class="chg flat">Not enough history yet</span>'
@@ -213,8 +214,8 @@ function vTrends(){
   if(metric&&W)return vMetric(metric)
   if(!W)return`<div class="wrap"><h1>Trends</h1>${notes()}${foot()}</div>`
   const ks=Object.keys(M).filter(m=>span().some(k=>at(m,k)!=null)),C=Object.fromEntries(ks.map(m=>[m,change(m)]))
-  const up=ks.filter(m=>C[m]?.tone==='good'),dn=ks.filter(m=>C[m]?.tone==='low'),any=ks.some(m=>C[m])
-  const sum=[up.length&&`<span class="chg good" style="font-size:17px">Better: ${and(up.map(low))}</span>`,dn.length&&`<span class="chg low" style="font-size:17px">Worse: ${and(dn.map(low))}</span>`].filter(Boolean)
+  const up=ks.filter(m=>C[m]?.tone==='good'),dn=ks.filter(m=>C[m]?.tone==='low'),bit=ks.filter(m=>C[m]?.tone==='ok'),any=ks.some(m=>C[m])
+  const sum=[up.length&&`<span class="chg good" style="font-size:17px">Better: ${and(up.map(low))}</span>`,dn.length&&`<span class="chg low" style="font-size:17px">Worse: ${and(dn.map(low))}</span>`,bit.length&&`<span class="chg ok" style="font-size:17px">A bit worse: ${and(bit.map(low))}</span>`].filter(Boolean)
   return`<div class="wrap"><h1>Trends</h1><div class="bar">${seg()}</div>${notes()}
 <p class="note" id="fill" role="status" ${W.done?'hidden':''}>${esc(fillMsg())}</p>
 <section style="display:grid;gap:4px"><p style="font-weight:650">${window_()}</p>${any?(sum.length?sum.join(''):'<span class="chg flat" style="font-size:17px">Holding steady across the board</span>')+`<p class="small mute">${range?'Averages, compared with '+before():'All-time averages. Arrows compare your last 90 days with everything before.'}.</p>`.replace('before.</p>.','before.</p>').replace('..','.'):'<p class="small mute">Averages for these dates. Changes show up once there\'s enough earlier data to compare.</p>'}</section>
@@ -269,12 +270,12 @@ function pairs(){
   return ps.filter(Boolean).sort((a,b)=>b.real-a.real||Math.abs(b.d)-Math.abs(a.d))}
 /* Today next to your last 30 days: which readings are off, and which way */
 function todayFactors(){
-  const T=today(),u=m=>mean(m,shift(T,-30),shift(T,-1)),F=[],add=(tone,t,m)=>F.push({tone,t,m})
-  const h=at('hrv',T),H=u('hrv');if(h!=null&&H.n>6){const r=h/H.v;if(r<.93||r>1.07)add(r<1?'low':'good',`HRV is ${R(h)} ms. It's usually ${R(H.v)}.`,'hrv')}
-  const p=at('rhr',T),P=u('rhr');if(p!=null&&P.n>6&&Math.abs(p-P.v)>=2)add(p>P.v?'low':'good',`Resting heart rate is ${R(p)}. It's usually ${R(P.v)}.`,'rhr')
+  const T=today(),u=m=>mean(m,shift(T,-30),shift(T,-1)),F=[],off=(m,v)=>M[m].tone(v)==='low'?'low':'ok',add=(tone,t,m)=>F.push({tone,t,m})
+  const h=at('hrv',T),H=u('hrv');if(h!=null&&H.n>6){const r=h/H.v;if(r<.93||r>1.07)add(r<1?off('hrv',h):'good',`HRV is ${R(h)} ms. It's usually ${R(H.v)}.`,'hrv')}
+  const p=at('rhr',T),P=u('rhr');if(p!=null&&P.n>6&&Math.abs(p-P.v)>=2)add(p>P.v?off('rhr',p):'good',`Resting heart rate is ${R(p)}. It's usually ${R(P.v)}.`,'rhr')
   const n=at('need',T),s=at('sleep',T);if(n!=null)add(M.need.tone(n),n>=100?`You got all the sleep WHOOP says you needed, ${hm(s*6e4)}.`:`You slept ${hm(s*6e4)} of the ${hm(W.days[T].need)} WHOOP says you needed.`,'need')
-  const d=at('deep',T),E=u('deep');if(d!=null&&E.n>6&&(d<E.v*.8||d>E.v*1.2))add(d<E.v?'low':'good',`${hm(d*6e4)} of deep and REM sleep. It's usually ${hm(E.v*6e4)}.`,'deep')
-  const b=at('bed',T),B=u('bed');if(b!=null&&B.n>6&&b-B.v>=45)add('low',`You fell asleep at ${clockOf(R(b)+720)}, ${hm((b-B.v)*6e4)} later than usual.`,'bed')
+  const d=at('deep',T),E=u('deep');if(d!=null&&E.n>6&&(d<E.v*.8||d>E.v*1.2))add(d<E.v?off('deep',d):'good',`${hm(d*6e4)} of deep and REM sleep. It's usually ${hm(E.v*6e4)}.`,'deep')
+  const b=at('bed',T),B=u('bed');if(b!=null&&B.n>6&&b-B.v>=45)add(off('bed',b),`You fell asleep at ${clockOf(R(b)+720)}, ${hm((b-B.v)*6e4)} later than usual.`,'bed')
   const y=W.days[shift(T,-1)]?.strain,Y=u('strain');if(y!=null&&Y.n>6&&Math.abs(y-Y.v)>=3)add('flat',`Yesterday was ${y>Y.v?'harder':'easier'} than usual: strain ${y.toFixed(1)}, against ${Y.v.toFixed(1)}.`,'strain')
   const rec=at('recovery',T),A=u('recovery'),gap=rec==null||A.n<7?null:R(rec)-R(A.v),o=gap==null||gap<0?{low:0,ok:1,flat:2,good:3}:{good:0,ok:2,flat:1,low:3}
   return{gap,list:F.sort((a,b)=>o[a.tone]-o[b.tone])}}
@@ -294,7 +295,7 @@ function insights(){
   // month over month
   const r=range;range=30;for(const m of Object.keys(M)){if(m==='sleep')continue;const c=change(m);if(c&&c.word){const big=Math.abs(c.d)/M[m].min;add(Math.min(68,38+big*8),c.tone,`${M[m].n==='Fell asleep'?'Bedtime':M[m].n} is ${c.word} this month`,`${c.text}, from ${M[m].s(c.was)} the 30 days before.`,m)}}range=r
   // strongest long-run pattern
-  const p=pairs().find(p=>p.real);if(p)add(60,p.d>0?'good':'low',`${p.h} goes with ${p.d>0?'better':'worse'} recovery`,`${R(p.a)}% on average, against ${R(p.b)}% otherwise, across ${(p.na+p.nb).toLocaleString()} days.`,'')
+  const p=pairs().find(p=>p.real);if(p)add(60,p.d>0?'good':p.d<=-10?'low':'ok',`${p.h} goes with ${p.d>0?'better':'worse'} recovery`,`${R(p.a)}% on average, against ${R(p.b)}% otherwise, across ${(p.na+p.nb).toLocaleString()} days.`,'')
   return out.sort((a,b)=>b.w-a.w)}
 const insight=i=>`<${i.m?`button data-a="metric" data-v="${i.m}"`:'button data-a="tab" data-v="insights"'} class="in ${i.tone}"><i></i><span><b>${i.h}</b><br><span class="mute">${i.p}</span></span></button>`
 
@@ -306,7 +307,7 @@ function vInsights(){
   return`<div class="wrap"><div><h1>Insights</h1><p class="mute" style="margin-top:4px">${ks.length?`From ${ks.length.toLocaleString()} days of WHOOP data, since ${new Date(ks[0]+'T12:00').toLocaleDateString('en-US',{month:'long',year:'numeric'})}.`:''}</p></div>${notes()}
 <p class="note" id="fill" role="status" ${W.done?'hidden':''}>${esc(fillMsg())}</p>
 <section class="stack"><h2>Right now</h2>${I.length?`<div class="list">${I.slice(0,7).map(insight).join('')}</div>`:'<p class="mute">Nothing stands out yet. This fills in after a week or so of data.</p>'}</section>
-${P.length?`<section class="card"><div><h2>What goes with better recovery</h2><p class="small mute">Your average recovery the next morning, from all your data.</p></div>${P.some(p=>p.real)?'':'<p>No strong patterns yet.</p>'}${P.filter(p=>p.real).map(p=>`<div class="stack" style="gap:7px;padding-top:12px;border-top:1px solid var(--line)"><div class="row"><h3>${esc(p.h)}</h3><span class="chg ${!p.real?'flat':p.d>0?'good':'low'}" style="white-space:nowrap">${!p.real?'No clear difference':(p.d>0?'+':'−')+Math.abs(p.d)+' points'}</span></div>${bar(p.an,p.a)}${bar(p.bn,p.b)}</div>`).join('')}${P.some(p=>!p.real)?`<p class="small mute" style="padding-top:12px;border-top:1px solid var(--line)">No clear difference for: ${esc(and(P.filter(p=>!p.real).map(p=>p.h.charAt(0).toLowerCase()+p.h.slice(1))))}.</p>`:''}<p class="small mute">These go together. That doesn't prove one causes the other.</p></section>`:''}
+${P.length?`<section class="card"><div><h2>What goes with better recovery</h2><p class="small mute">Your average recovery the next morning, from all your data.</p></div>${P.some(p=>p.real)?'':'<p>No strong patterns yet.</p>'}${P.filter(p=>p.real).map(p=>`<div class="stack" style="gap:7px;padding-top:12px;border-top:1px solid var(--line)"><div class="row"><h3>${esc(p.h)}</h3><span class="chg ${!p.real?'flat':p.d>0?'good':p.d<=-10?'low':'ok'}" style="white-space:nowrap">${!p.real?'No clear difference':(p.d>0?'+':'−')+Math.abs(p.d)+' points'}</span></div>${bar(p.an,p.a)}${bar(p.bn,p.b)}</div>`).join('')}${P.some(p=>!p.real)?`<p class="small mute" style="padding-top:12px;border-top:1px solid var(--line)">No clear difference for: ${esc(and(P.filter(p=>!p.real).map(p=>p.h.charAt(0).toLowerCase()+p.h.slice(1))))}.</p>`:''}<p class="small mute">These go together. That doesn't prove one causes the other.</p></section>`:''}
 ${ks.length>27?`<section class="card"><div><h2>Recovery by day of the week</h2><p class="small mute">${gap>=4?`Best on ${s[0].n}s, worst on ${s[6].n}s.`:'Pretty even all week.'}</p></div>${wk.map(x=>bar(x.n,x.v)).join('')}</section>`:''}${foot()}</div>`}
 
 function vActivity(){
